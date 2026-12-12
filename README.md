@@ -67,7 +67,8 @@ root ─┬─ shadow
                             └─ props: envelope, tablet, paper        (hands carry the stylus, phone and stamp)
 ```
 
-- **Skinned parts:** the hoodie, hood, sleeves, feather hands and tufts are each one vector path skinned to their bones, so they bend in smooth curves. Skin weights are computed automatically on every build. Main parts carry a dark outline stroke, like the character sheet.
+- **Clean curves:** the parts sheet is rendered at 3x and traced, and the traced parts keep potrace's own curves (few, smooth beziers) instead of being resampled, the way Kabi does it. The hoodie, hood and tufts are skinned to their bones. Main parts carry a dark outline stroke.
+- **Procedural arms:** like Kabi's, each arm is not traced but generated: one tapered sleeve outline with a round shoulder, sampled every ~10 px and skinned with soft weights, ending in the feather hand. Bends are smooth curves and the hand can't detach.
 - **`lift` vs `body`:** `lift` carries Qee off the ground (hops); `body` handles bobs and squashes that keep the feet planted.
 - **Wings:** 5 bones each, with bends spread over three joints and follow-through. Poses use screen angles (`wing(side, upper, fore)`) or a 2-bone IK helper (`wingTo(side, [x, y])`) that puts the hand on a point, which is how Qee grips props.
 - **Props:** hidden by default; each pose fades in what it needs. Hand-held props stay upright because the hand frame counter-rotates.
@@ -77,7 +78,7 @@ root ─┬─ shadow
 
 There's no Rive editor in this pipeline. The `.riv` is written directly from code.
 
-1. `tools/trace.mjs` segments `reference.jpeg` by color, then vectorizes each part with potrace into `src/character/traced.js`.
+1. `tools/trace.mjs` segments `reference.jpeg` (the sheet rendered at 3x) by color, then vectorizes each part with potrace into `src/character/traced.js`, scaled back to sheet units.
 2. `src/character/rig.js` slides the parts into place, builds the bones and adds the code-drawn extras: eyes, lids, brows, mouths, drawstrings, the Q logo, props, glasses and effects.
 3. `src/character/animations.js` defines the poses, moods, one-shots and ambient motion.
 4. `src/character/index.js` assembles the model and the state machine, pads every layer so switching states never leaves stale values, spreads elbow bends and adds follow-through.

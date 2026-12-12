@@ -89,9 +89,9 @@ const RW = [98, 96]; // relaxed wings
 
 // Idle: breathing, a slow sway, wings drifting, head bobbing.
 const idle = anim('idle', 3.2, [
-  [0, merge(wings(100, 98), spine(-0.8, -1), shrug(0), { body: { dy: 0, dx: 0 }, chest: { sx: 1, sy: 1 }, head: { rot: -2 } }), 'sine'],
-  [1.6, merge(wings(95, 92), spine(0.8, 1), shrug(3), { body: { dy: -2, dx: 2 }, chest: { sx: 0.99, sy: 1.025 }, head: { rot: 2 } }), 'sine'],
-  [3.2, merge(wings(100, 98), spine(-0.8, -1), shrug(0), { body: { dy: 0, dx: 0 }, chest: { sx: 1, sy: 1 }, head: { rot: -2 } })],
+  [0, merge(wings(99, 97, { tip: -3 }), spine(-0.8, -1), shrug(0), { body: { dy: 0, dx: 0 }, chest: { sx: 1, sy: 1 }, head: { rot: -1.5, dy: 0 } }), 'sine'],
+  [1.6, merge(wings(94, 91, { tip: 5 }), spine(0.8, 1), shrug(3.5), { body: { dy: -2, dx: 2.5 }, chest: { sx: 0.99, sy: 1.025 }, head: { rot: 1.5, dy: -2 } }), 'sine'],
+  [3.2, merge(wings(99, 97, { tip: -3 }), spine(-0.8, -1), shrug(0), { body: { dy: 0, dx: 0 }, chest: { sx: 1, sy: 1 }, head: { rot: -1.5, dy: 0 } })],
 ]);
 
 // Waving hello: left wing up beside the head, hand waving, body leaning away.
