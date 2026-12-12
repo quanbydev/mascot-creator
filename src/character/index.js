@@ -22,7 +22,7 @@ const HEAD_VIEW = (() => {
   return { scale, dy: +(ARTBOARD.height / 2 - ARTBOARD.rootY + rise * scale).toFixed(2) };
 })();
 const BELOW_NECK = [
-  'wingL', 'wingR', 'footL', 'footR', 'fluff', 'props', 'torso', 'hem', 'pocket', 'hoodShape', 'stringL', 'stringR', 'logo', 'shadow',
+  'wingL', 'wingR', 'footL', 'footR', 'fluff', 'props', 'torso', 'pocket', 'hoodie', 'logo', 'shadow',
   ...['torso', 'hoodShape'].map((id) => `${id}Outline`),
 ];
 function viewAnimations() {

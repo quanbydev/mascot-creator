@@ -1,8 +1,9 @@
 // Qee's skeleton + artwork. Qee is Quanby Legal's friendly owl guide.
 //
-// Everything is authored in "assembled space": reference-sheet pixels after
-// each exploded part has been slid into place (PART_OFFSETS). The builder turns
-// world-space joints into parent-local transforms, which is what Rive stores.
+// The art is measured against the front view on Qee's character sheet. Points
+// written with R(x, y) are in that drawing's pixel space; R() scales them into
+// "assembled space", where the traced parts are slid into place (PART_OFFSETS).
+// The builder turns world-space joints into parent-local transforms for Rive.
 //
 // Skeleton (● = Rive bone, ○ = group node):
 //   ○root ─┬─ shadow
@@ -11,29 +12,29 @@
 //                                  │                      │         └─ ○face ─ eyes, lids, brows, beak, mouths, cheeks, glasses
 //                                  │                      └─ ●shoulderL ─ ○wingL ─ ●upperWingL ●upperWingBL ●foreWingL ●foreWingBL ●wingTipL ─ ○handL (stylus)
 //                                  └─ ○props: envelope, tablet, paper            (handR carries the phone and stamp)
-// Hoodie, sleeves (wings), feather hands and tufts are single vector paths
-// skinned to their bone chains, so they bend smoothly. Every main part carries a
-// dark outline stroke, like the character sheet.
-// `lift` carries the whole owl off the ground (hops); `body` is for bobs and
-// squashes that keep the feet planted.
+// Hoodie, hood, sleeves (wings), feather hands and tufts are single vector paths
+// skinned to their bone chains. Every main part carries a dark outline stroke.
 import traced from './traced.js';
 import { parsePath, transformContours, contoursToSvg } from '../riv/path.js';
 import { compose, mul, invert, angleOf } from '../riv/math.js';
 
 export const PALETTE = {
-  body: '#6821a8', // primary purple (head, hoodie, sleeves, tufts, hands)
-  shade: '#5b1c98', // hood collar, pocket, hem
-  line: '#3d0f78', // outlines
-  dark: '#4c148c', // brows
-  face: '#f6ead6', // cream face disc, belly fluff, eyelids
-  beak: '#f39c34',
-  beakLine: '#c96f14',
-  eye: '#111111',
+  body: '#4f1f9a', // purple (head, hoodie, sleeves, tufts, hands)
+  shade: '#481c8f', // pocket
+  line: '#22094d', // outlines
+  face: '#fbf3e4', // cream face, bib, belly fluff, eyelids
+  beak: '#dd8a3a',
+  beakLow: '#c4622c',
+  feet: '#e8963a',
+  beakLine: '#5a2a0c',
+  eye: '#0d0d0f',
+  sclera: '#ffffff',
   glint: '#ffffff',
-  mouth: '#8a2f1f',
-  tongue: '#f08a8a',
-  blush: '#f7a8c4',
+  mouth: '#4a1b10',
+  tongue: '#ef8f7a',
+  blush: '#f9b4c6',
   logo: '#ffffff',
+  zip: '#d6d0e2',
   brand: '#6821a8', // fixed brand purple on props (not recolored by skins)
   lavender: '#ede4fb',
   paper: '#fffaf1',
@@ -41,16 +42,21 @@ export const PALETTE = {
   ink: '#2b2b33',
   device: '#4a4d59',
   screen: '#ede4fb',
-  frame: '#4c148c',
+  frame: '#22094d',
   sweat: '#6cc4ff',
   zzz: '#8d97bd',
   sparkle: '#f39c34',
   accent: '#8a3ffc',
   heart: '#ef4f6a',
-  shadow: '#2a0a4a22',
+  shadow: '#4f1f9a2e',
   outline: '#ede4fb',
 };
-export const LINE_W = 7;
+export const LINE_W = 6;
+
+// Character-sheet pixels -> assembled space.
+export const K = 1.8;
+export const R = (x, y) => [+(600 + (x - 170) * K).toFixed(2), +(892 + (y - 393) * K).toFixed(2)];
+const REF = [K, 0, 0, K, 600 - 170 * K, 892 - 393 * K];
 
 // Silhouette outline (for dark backgrounds): each listed part gets a stroked copy
 // drawn behind every fill, so only the outer edge of the character shows a rim.
@@ -58,39 +64,39 @@ export const OUTLINE_PARTS = ['fluffShape', 'footLShape', 'footRShape', 'torso',
 export const OUTLINE_WIDTH = 14;
 
 // Where the exploded reference parts get slid to form the standing owl
-// (the negatives of the offsets tools/gen-sheet used to slide them apart).
+// (the negatives of the offsets tools/gen-sheet.py uses to slide them apart).
 export const PART_OFFSETS = {
-  head: [-100, 190], face: [-100, 190],
-  tuftL: [330, 180], tuftR: [-530, 180],
-  beak: [440, 200],
-  hood: [-580, 280],
-  torso: [-100, 80], pocket: [-100, 80], hem: [-100, 80],
-  wingL: [200, 80], handL: [200, 80], wingR: [-430, 80], handR: [-430, 80],
-  footL: [-60, 20], footR: [-140, 20],
-  fluff: [300, -60],
+  head: [-150, 180], face: [-150, 180],
+  tuftL: [250, 150], tuftR: [-500, 150],
+  beak: [380, 200],
+  hood: [-620, 190], bib: [330, 120],
+  torso: [-150, 20], pocket: [-150, 20],
+  wingL: [60, 20], handL: [60, 20], wingR: [-300, 20], handR: [-300, 20],
+  fluff: [360, -120],
+  footL: [-170, -100], footR: [-170, -100],
 };
 export const PART_ROTATIONS = {};
 const rotAbout = (deg, [cx, cy], s = 1) => mul(compose(cx, cy, deg, s, s), compose(-cx, -cy));
 
 // Joints in assembled space.
 export const JOINTS = {
-  root: [600, 892], // ground point between the feet
-  body: [600, 850],
-  spine: [[600, 846], [600, 722], [600, 600]],
-  head: [600, 600], // the head turns and tilts around its base
-  face: [600, 453], // eye line
-  tuftL: [[458, 334], [434, 290], [414, 250]],
-  tuftR: [[742, 334], [766, 290], [786, 250]],
-  shoulderL: [[556, 640], [470, 626]],
-  shoulderR: [[644, 640], [730, 626]],
-  wingL: [444, 628], wingR: [756, 628], // shoulders
-  wingTipL: [418, 842], wingTipR: [782, 842],
-  footL: [556, 852], footR: [644, 852],
-  chestProps: [600, 738], // envelope / tablet / paper, held in front of the belly
+  root: R(170, 393), // ground point between the feet
+  body: R(170, 362),
+  spine: [R(170, 360), R(170, 290), R(170, 216)],
+  head: R(170, 216), // the head turns and tilts around its base
+  face: R(170, 138), // eye line
+  tuftL: [R(88, 50), R(75, 34), R(66, 19)],
+  tuftR: [R(252, 50), R(265, 34), R(274, 19)],
+  shoulderL: [R(122, 232), R(74, 228)],
+  shoulderR: [R(218, 232), R(266, 228)],
+  wingL: R(72, 228), wingR: R(268, 228), // shoulders
+  wingTipL: R(60, 344), wingTipR: R(280, 344),
+  footL: R(118, 372), footR: R(222, 372),
+  chestProps: R(170, 305), // envelope / tablet / paper, held in front of the belly
 };
 
-// Wing chain: shoulder -> elbow (45%) -> wrist (82%) -> tip. Hands sit at 86%.
-export const WING = { elbow: 0.45, wrist: 0.82, hand: 0.86 };
+// Wing chain: shoulder -> elbow (45%) -> wrist (80%) -> tip. Hands sit at 86%.
+export const WING = { elbow: 0.45, wrist: 0.8, hand: 0.86 };
 function wingJoints(side) {
   const S = JOINTS[`wing${side}`], T = JOINTS[`wingTip${side}`];
   const at = (f) => [+(S[0] + (T[0] - S[0]) * f).toFixed(2), +(S[1] + (T[1] - S[1]) * f).toFixed(2)];
@@ -100,9 +106,9 @@ export const WING_JOINTS = { L: wingJoints('L'), R: wingJoints('R') };
 export const WING_LEN = Math.hypot(JOINTS.wingTipL[0] - JOINTS.wingL[0], JOINTS.wingTipL[1] - JOINTS.wingL[1]);
 
 // Artboard placement of the root pivot (the ground point between the feet).
-export const ARTBOARD = { width: 1000, height: 1000, rootX: 500, rootY: 880 };
+export const ARTBOARD = { width: 1000, height: 1000, rootX: 500, rootY: 890 };
 export const HEAD_SCALE = 1.0;
-export const HEAD_BOUNDS = { top: 244, bottom: 612 }; // tuft tips .. chin, for the head-only view
+export const HEAD_BOUNDS = { top: R(0, 17)[1], bottom: R(0, 226)[1] }; // tuft tips .. chin, for the head-only view
 
 // ---------------------------------------------------------------------------
 
@@ -230,15 +236,18 @@ export function buildRig() {
     art(`${id}Tail`, parent, { d: qTail(r), stroke: { color, width }, x, y });
   };
 
+  // Code-drawn artwork authored in character-sheet pixels (see R()).
+  const refArt = (id, parent, d, props) => shapes.push({ id, parent, d: mapPath(mapPath(d, REF), invert(world.get(parent))), ...props });
+
   // ---- skeleton -------------------------------------------------------------
   node('root', null, ...JOINTS.root);
   node('lift', 'root', ...JOINTS.root);
   for (const s of ['L', 'R']) node(`foot${s}`, 'lift', ...JOINTS[`foot${s}`]);
   node('body', 'lift', ...JOINTS.body);
-  node('fluff', 'body', 600, 850);
+  node('fluff', 'body', ...R(170, 360));
   node('chest', 'body', ...JOINTS.spine[0]);
   chain(['spine1', 'spine2'], 'chest', JOINTS.spine);
-  // Props held in front of the belly ride the chest (hidden unless a pose shows them).
+  node('hoodie', 'chest', ...JOINTS.spine[0]); // hoodie details: hem, bib, hood, zip, strings
   node('props', 'chest', ...JOINTS.chestProps);
   for (const id of ['doc', 'tablet', 'paper']) rel(id, 'props', 0, 0, { opacity: 0 });
   for (const s of ['L', 'R']) {
@@ -246,8 +255,7 @@ export function buildRig() {
     node(`wing${s}`, `shoulder${s}`, ...JOINTS[`wing${s}`]);
     const w = WING_JOINTS[s], m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     chain(WING_BONES(s), `wing${s}`, [w[0], m(w[0], w[1]), w[1], m(w[1], w[2]), w[2], w[3]]);
-    // Hand: an upright frame at the feather hand that held props hang from.
-    node(`hand${s}`, `wingTip${s}`, ...w[4]);
+    node(`hand${s}`, `wingTip${s}`, ...w[4]); // upright frame that held props hang from
   }
   rel('stylus', 'handL', 0, 0, { opacity: 0 });
   rel('phone', 'handR', 0, 0, { opacity: 0 });
@@ -258,60 +266,68 @@ export function buildRig() {
     chain([`tuft${s}1`, `tuft${s}2`], `tuft${s}`, JOINTS[`tuft${s}`]);
   }
   node('face', 'head', ...JOINTS.face);
-  const EYE_X = 76, EYE_R = 54;
+  const EYE_X = 50 * K, EYE_RX = 29 * K, EYE_RY = 33 * K;
   for (const s of ['L', 'R']) {
-    const x = s === 'L' ? -EYE_X : EYE_X;
+    const x = s === 'L' ? -EYE_X : EYE_X, inward = s === 'L' ? 1 : -1;
     rel(`eye${s}`, 'face', x, 0);
     rel(`eyeOpen${s}`, `eye${s}`, 0, 0);
-    rel(`pupil${s}`, `eyeOpen${s}`, 0, 0); // carries the glints; the look layers nudge it
-    rel(`lid${s}`, `eye${s}`, 0, -EYE_R - 6, { scaleY: 0 }); // mood eyelid, grows down from the top
-    rel(`blink${s}`, `eye${s}`, 0, -EYE_R - 6, { scaleY: 0 }); // blink eyelid
-    rel(`brow${s}`, 'face', x, -74, { opacity: 0 });
-    rel(`cheek${s}`, 'face', s === 'L' ? -138 : 138, 62, { opacity: 0 });
+    rel(`pupil${s}`, `eyeOpen${s}`, 4 * K * inward, 4 * K); // pupils sit slightly inward and low
+    rel(`lid${s}`, `eye${s}`, 0, -EYE_RY - 8, { scaleY: 0 }); // mood eyelid, grows down from the top
+    rel(`blink${s}`, `eye${s}`, 0, -EYE_RY - 8, { scaleY: 0 }); // blink eyelid
+    rel(`brow${s}`, 'face', (s === 'L' ? -55 : 55) * K, -61 * K);
+    rel(`cheek${s}`, 'face', (s === 'L' ? -88 : 88) * K, 44 * K, { opacity: 0 });
   }
-  rel('beak', 'face', 0, 30);
+  rel('beak', 'face', 0, 22 * K);
   rel('glasses', 'face', 0, 0, { opacity: 0 });
-  rel('question', 'head', 232, -330, { opacity: 0 });
-  rel('sweat', 'head', 236, -250, { opacity: 0 });
-  rel('zzz', 'head', 230, -340, { opacity: 0 });
+  rel('question', 'head', 250, -350, { opacity: 0 });
+  rel('sweat', 'head', 250, -260, { opacity: 0 });
+  rel('zzz', 'head', 240, -350, { opacity: 0 });
   rel('hearts', 'head', 0, -400, { opacity: 0 });
   rel('sparkles', 'root', 0, -640, { opacity: 0 });
 
   const LINE = { color: 'line', width: LINE_W };
+  const THIN = { color: 'line', width: 4.5 };
   const SPINE = ['spine1', 'spine2'];
+  const SK = { skin: SPINE, skinFalloff: 3 };
 
   // ---- artwork, back to front ----------------------------------------------
-  art('shadow', 'root', { ellipse: { w: 330, h: 30, cy: 2 }, fill: 'shadow' });
+  art('shadow', 'root', { ellipse: { w: 390, h: 34, cy: 0 }, fill: 'shadow' });
 
-  // Cream belly fluff and feet peek out under the hoodie hem.
-  tracedShape('fluffShape', 'fluff', 'fluff', 'face', { smooth: { keep: 44, blur: 1.2 }, stroke: LINE });
-  for (const s of ['L', 'R']) tracedShape(`foot${s}Shape`, `foot${s}`, `foot${s}`, 'beak', { smooth: { keep: 44, blur: 1.2 }, stroke: { color: 'beakLine', width: 5 } });
+  // Cream belly fluff and feet under the hoodie hem.
+  tracedShape('fluffShape', 'fluff', 'fluff', 'face', { smooth: { keep: 60, blur: 1 }, stroke: THIN });
+  for (const s of ['L', 'R']) {
+    tracedShape(`foot${s}Shape`, `foot${s}`, `foot${s}`, 'feet', { smooth: { keep: 48, blur: 1 }, stroke: { color: 'beakLine', width: 5 } });
+    const cx = s === 'L' ? 118 : 222;
+    refArt(`foot${s}Toes`, `foot${s}`, `M${cx - 8} 383L${cx - 7} 393M${cx + 8} 383L${cx + 7} 393`, { stroke: { color: 'beakLine', width: 3.5 } });
+  }
 
-  // Hoodie: body, pocket and hem band, skinned to the spine so they bend and
-  // breathe together.
-  tracedShape('torso', 'chest', 'torso', 'body', { smooth: { keep: 40, blur: 2 }, stroke: LINE, skin: SPINE, skinFalloff: 3 });
-  tracedShape('hem', 'chest', 'hem', 'shade', { smooth: { keep: 30, blur: 1 }, skin: SPINE, skinFalloff: 3 });
-  tracedShape('pocket', 'chest', 'pocket', 'shade', { smooth: { keep: 24, blur: 1.5 }, stroke: { color: 'line', width: 5 }, skin: SPINE, skinFalloff: 3 });
-  // Hood, bunched around the neck like a collar.
-  tracedShape('hoodShape', 'chest', 'hood', 'shade', { smooth: { keep: 32, blur: 2 }, stroke: LINE, skin: SPINE, skinFalloff: 3 });
-  // Drawstrings hang out of the hood; the Q logo sits on the chest.
-  const worldArt = (id, parent, d, props) => shapes.push({ id, parent, d: mapPath(d, invert(world.get(parent))), ...props });
-  worldArt('stringL', 'chest', 'M580 646C578 664 577 680 576 694', { stroke: { color: 'glint', width: 7 }, skin: SPINE, skinFalloff: 3 });
-  worldArt('stringR', 'chest', 'M620 646C622 664 623 680 624 694', { stroke: { color: 'glint', width: 7 }, skin: SPINE, skinFalloff: 3 });
-  node('logo', 'spine2', 668, 688);
-  qLogo('logoQ', 'logo', 0, 0, 15, 'logo', 6);
+  // Hoodie: body + kangaroo pocket + hem line, skinned to the spine.
+  tracedShape('torso', 'chest', 'torso', 'body', { smooth: { keep: 44, blur: 1.5 }, stroke: LINE, ...SK });
+  tracedShape('pocket', 'chest', 'pocket', 'shade', { smooth: { keep: 36, blur: 1 }, stroke: THIN, ...SK });
+  refArt('hemLine', 'hoodie', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: THIN, ...SK });
+  // Cream chest showing in the V of the hood, then the hood draped as a collar.
+  tracedShape('bibShape', 'hoodie', 'bib', 'face', { ...SK });
+  tracedShape('hoodShape', 'hoodie', 'hood', 'body', { smooth: { keep: 44, blur: 1.2 }, stroke: LINE, ...SK });
+  // Zip pull and drawstrings.
+  refArt('zipper', 'hoodie', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
+  refArt('zipperLine', 'hoodie', 'M170 286L170 302', { stroke: { color: 'line', width: 3 }, ...SK });
+  refArt('stringL', 'hoodie', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
+  refArt('stringR', 'hoodie', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
+  refArt('beadL', 'hoodie', 'M136 278L136 282', { stroke: { color: 'line', width: 8 }, ...SK });
+  refArt('beadR', 'hoodie', 'M200 278L200 282', { stroke: { color: 'line', width: 8 }, ...SK });
+  // Q logo on the chest.
+  node('logo', 'spine2', ...R(223, 268));
+  qLogo('logoQ', 'logo', 0, 0, 23, 'logo', 9);
+  art('logoSwoosh', 'logo', { d: 'M-8 8C-6 -4 2 -10 10 -8', stroke: { color: 'logo', width: 5 } });
 
   // Props in front of the belly (behind the wings, so the hands grip them).
-  // Envelope with a purple Q seal.
   art('docBody', 'doc', { d: rr(196, 128, 10), fill: 'paper', stroke: { color: 'line', width: 5 } });
   art('docFlap', 'doc', { d: 'M-92 -58L0 10L92 -58', stroke: { color: 'paperLine', width: 5 } });
   art('docSeal', 'doc', { ellipse: { w: 46, h: 46, cy: 8 }, fill: 'brand' });
   qLogo('docQ', 'doc', -1, 6, 10, 'logo', 4.5);
-  // Tablet showing a document.
-  art('tabletBody', 'tablet', { d: rr(196, 142, 18), fill: 'device', rotation: -10, x: 26, y: 6 });
+  art('tabletBody', 'tablet', { d: rr(196, 142, 18), fill: 'device', stroke: { color: 'line', width: 4 }, rotation: -10, x: 26, y: 6 });
   art('tabletScreen', 'tablet', { d: rr(170, 116, 8), fill: 'screen', rotation: -10, x: 26, y: 6 });
   [-30, -10, 10, 30].forEach((y, i) => art(`tabletLine${i}`, 'tablet', { d: `M-58 ${y}L${i === 3 ? 0 : 58} ${y}`, stroke: { color: 'paperLine', width: 6 }, rotation: -10, x: 26, y: 6 }));
-  // Paper to sign / stamp / read: text lines, a signature line, and a stamp mark.
   art('paperBody', 'paper', { d: rr(160, 190, 8), fill: 'paper', stroke: { color: 'line', width: 5 } });
   [-66, -48, -30, -12].forEach((y, i) => art(`paperLine${i}`, 'paper', { d: `M-56 ${y}L${i === 3 ? 6 : 56} ${y}`, stroke: { color: 'paperLine', width: 5 } }));
   art('paperSignLine', 'paper', { d: 'M-30 62L58 62', stroke: { color: 'ink', width: 3 } });
@@ -322,12 +338,14 @@ export function buildRig() {
   art('stampMarkRing', 'stampMark', { ellipse: { w: 62, h: 62 }, stroke: { color: 'brand', width: 5 } });
   qLogo('stampMarkQ', 'stampMark', -2, -2, 13, 'brand', 4.5);
 
-  // Wings: sleeves with feather hands, in front of the body, behind the head
-  // (raised wings tuck behind it). Skinned to their 5-bone chains.
+  // Wings: hoodie sleeves with feather hands, in front of the body, behind the
+  // head (raised wings tuck behind it). Skinned to their 5-bone chains.
   for (const s of ['L', 'R']) {
     const bones = [`shoulder${s}`, ...WING_BONES(s)];
-    tracedShape(`wing${s}Shape`, `wing${s}`, `wing${s}`, 'body', { smooth: { keep: 56, blur: 1.2 }, stroke: LINE, skin: bones, skinFalloff: 4 });
-    tracedShape(`hand${s}Shape`, `wing${s}`, `hand${s}`, 'body', { smooth: { keep: 44, blur: 1 }, stroke: { color: 'line', width: 5 }, skin: bones.slice(-3), skinFalloff: 5 });
+    tracedShape(`hand${s}Shape`, `wing${s}`, `hand${s}`, 'body', { smooth: { keep: 48, blur: 1 }, stroke: THIN, skin: bones.slice(-3), skinFalloff: 5 });
+    tracedShape(`wing${s}Shape`, `wing${s}`, `wing${s}`, 'body', { smooth: { keep: 60, blur: 1 }, stroke: LINE, skin: bones, skinFalloff: 4 });
+    const cuff = s === 'L' ? 'M41 317C54 322 70 322 83 317' : 'M299 317C286 322 270 322 257 317';
+    refArt(`cuff${s}`, `wing${s}`, cuff, { stroke: THIN, skin: bones.slice(-3), skinFalloff: 5 });
   }
   // Hand props, in front of the hands.
   art('stylusBody', 'stylus', { d: rr(11, 96, 5.5), fill: 'ink', rotation: -28, x: 14, y: 2 });
@@ -340,50 +358,57 @@ export function buildRig() {
   art('stampKnob', 'stamp', { ellipse: { w: 46, h: 30 }, fill: 'line', y: -6 });
 
   // Feather tufts, behind the head.
-  for (const s of ['L', 'R']) tracedShape(`tuft${s}Shape`, `tuft${s}`, `tuft${s}`, 'body', { smooth: { keep: 28, blur: 1.5 }, stroke: LINE, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
+  for (const s of ['L', 'R']) tracedShape(`tuft${s}Shape`, `tuft${s}`, `tuft${s}`, 'body', { smooth: { keep: 36, blur: 1 }, stroke: { color: 'line', width: LINE_W * 2 }, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
 
-  tracedShape('headShape', 'head', 'head', 'body', { smooth: { keep: 60, blur: 1.2 }, stroke: LINE });
-  tracedShape('faceDisc', 'head', 'face', 'face', { smooth: { keep: 48, blur: 2 } });
-  for (const s of ['L', 'R']) art(`cheek${s}Shape`, `cheek${s}`, { ellipse: { w: 44, h: 24 }, fill: 'blush' });
+  // Head: purple cap + rim with feather spikes, cream face with the widow's peak.
+  tracedShape('headShape', 'head', 'head', 'body', { smooth: { keep: 90, blur: 0.8 }, stroke: LINE });
+  // Fill-only tuft copies over the head's outline, so tufts and cap read as one shape.
+  for (const s of ['L', 'R']) tracedShape(`tuft${s}Fill`, `tuft${s}`, `tuft${s}`, 'body', { smooth: { keep: 36, blur: 1 }, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
+  tracedShape('faceDisc', 'head', 'face', 'face', { smooth: { keep: 90, blur: 0.8 } });
+  for (const s of ['L', 'R']) art(`cheek${s}Shape`, `cheek${s}`, { ellipse: { w: 46, h: 24 }, fill: 'blush' });
 
-  // Eyes: big glossy black discs with two glints, on the cream face. Two cream
+  // Eyes: white with a dark rim, big black pupils with two glints. Two cream
   // eyelids grow down from the top: `lid` for moods, `blink` for blinks, so the
   // two layers never fight over one property.
   for (const s of ['L', 'R']) {
-    art(`eyeBall${s}`, `eyeOpen${s}`, { ellipse: { w: EYE_R * 2, h: EYE_R * 2 + 6 }, fill: 'eye' });
-    art(`glintBig${s}`, `pupil${s}`, { ellipse: { w: 34, h: 34, cx: -17, cy: -20 }, fill: 'glint' });
-    art(`glintSmall${s}`, `pupil${s}`, { ellipse: { w: 14, h: 14, cx: 20, cy: 20 }, fill: 'glint' });
-    const w = EYE_R + 8;
-    const LID = `M${-w} -6L${w} -6L${w} 44C${w * 0.5} 68 ${-w * 0.5} 68 ${-w} 44Z`;
+    art(`eyeWhite${s}`, `eyeOpen${s}`, { ellipse: { w: EYE_RX * 2, h: EYE_RY * 2 }, fill: 'sclera', stroke: { color: 'eye', width: 4.5 } });
+    art(`eyeBall${s}`, `pupil${s}`, { ellipse: { w: 49 * K, h: 57 * K }, fill: 'eye' });
+    art(`glintBig${s}`, `pupil${s}`, { ellipse: { w: 14 * K, h: 15 * K, cx: 7 * K, cy: -14 * K }, fill: 'glint' });
+    art(`glintSmall${s}`, `pupil${s}`, { ellipse: { w: 5 * K, h: 5 * K, cx: -9 * K, cy: 13 * K }, fill: 'glint' });
+    const w = EYE_RX + 10;
+    const LID = `M${-w} -6L${w} -6L${w} 50C${w * 0.5} 76 ${-w * 0.5} 76 ${-w} 50Z`;
     art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: 'face' });
     art(`blink${s}Shape`, `blink${s}`, { d: LID, fill: 'face' });
-    art(`eyeHappy${s}`, `eye${s}`, { d: 'M-40 14C-22 -24 22 -24 40 14', stroke: { color: 'eye', width: 11 }, opacity: 0 });
-    art(`eyeClosed${s}`, `eye${s}`, { d: 'M-40 -2C-22 24 22 24 40 -2', stroke: { color: 'eye', width: 11 }, opacity: 0 });
+    art(`eyeHappy${s}`, `eye${s}`, { d: 'M-42 16C-24 -26 24 -26 42 16', stroke: { color: 'eye', width: 10 }, opacity: 0 });
+    art(`eyeClosed${s}`, `eye${s}`, { d: 'M-42 -2C-24 26 24 26 42 -2', stroke: { color: 'eye', width: 10 }, opacity: 0 });
   }
-  art('browLShape', 'browL', { d: rr(58, 13, 6.5), fill: 'dark', rotation: -8 });
-  art('browRShape', 'browR', { d: rr(58, 13, 6.5), fill: 'dark', rotation: 8 });
+  // Brows: thin arcs above the eyes.
+  art('browLShape', 'browL', { d: 'M-30 9C-15 -9 14 -11 31 5', stroke: { color: 'line', width: 8 } });
+  art('browRShape', 'browR', { d: 'M30 9C15 -9 -14 -11 -31 5', stroke: { color: 'line', width: 8 } });
 
-  // Mouths under the beak (one at a time, driven by the `mood` layer). The
-  // default is a small friendly smile.
-  art('mouthSmile', 'beak', { d: 'M-17 62C-8 73 8 73 17 62', stroke: { color: 'mouth', width: 5.5 } });
-  art('mouthGrin', 'beak', { d: 'M-22 50L22 50C20 82 -20 82 -22 50Z', fill: 'mouth', opacity: 0 });
-  art('mouthTongue', 'beak', { d: 'M-11 70C-5 62 5 62 11 70C6 78 -6 78 -11 70Z', fill: 'tongue', opacity: 0 });
-  art('mouthO', 'beak', { ellipse: { w: 20, h: 22, cy: 68 }, fill: 'mouth', opacity: 0 });
-  art('mouthFrown', 'beak', { d: 'M-15 72C-7 62 7 62 15 72', stroke: { color: 'mouth', width: 5.5 }, opacity: 0 });
-  art('mouthFlat', 'beak', { d: 'M-13 66L13 66', stroke: { color: 'mouth', width: 5.5 }, opacity: 0 });
-  art('mouthSmirk', 'beak', { d: 'M-13 66C-4 70 8 68 19 58', stroke: { color: 'mouth', width: 5.5 }, opacity: 0 });
-  tracedShape('beakShape', 'beak', 'beak', 'beak', { smooth: { keep: 20, blur: 1.2 }, stroke: { color: 'beakLine', width: 4 } });
+  // Mouths under the upper beak (driven by the `mood` layer). The default is a
+  // small open smile: dark mouth with the lower beak as its lip.
+  const BL = { color: 'beakLine', width: 4 };
+  art('mouthSmile', 'beak', { d: 'M-19 18C-9 24 9 24 19 18C18 50 -18 50 -19 18Z', fill: 'mouth', stroke: BL });
+  art('mouthSmileLip', 'beak', { d: 'M-14 41C-6 33 6 33 14 41C9 50 -9 50 -14 41Z', fill: 'beakLow' });
+  art('mouthGrin', 'beak', { d: 'M-22 16C-10 22 10 22 22 16C21 60 -21 60 -22 16Z', fill: 'mouth', stroke: BL, opacity: 0 });
+  art('mouthTongue', 'beak', { d: 'M-13 46C-6 36 6 36 13 46C8 58 -8 58 -13 46Z', fill: 'tongue', opacity: 0 });
+  art('mouthO', 'beak', { ellipse: { w: 22, h: 26, cy: 36 }, fill: 'mouth', stroke: BL, opacity: 0 });
+  art('mouthFrown', 'beak', { d: 'M-15 40C-7 30 7 30 15 40', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
+  art('mouthFlat', 'beak', { d: 'M-13 34L13 34', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
+  art('mouthSmirk', 'beak', { d: 'M-13 32C-4 38 8 36 20 26', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
+  tracedShape('beakShape', 'beak', 'beak', 'beak', { smooth: { keep: 24, blur: 1 }, stroke: BL });
 
   // Round reading glasses (toggle).
-  for (const s of ['L', 'R']) art(`glassesRim${s}`, 'glasses', { ellipse: { w: 136, h: 136, cx: s === 'L' ? -EYE_X : EYE_X }, stroke: { color: 'frame', width: 8 } });
-  art('glassesBridge', 'glasses', { d: 'M-8 -10C-4 -18 4 -18 8 -10', stroke: { color: 'frame', width: 7 } });
+  for (const s of ['L', 'R']) art(`glassesRim${s}`, 'glasses', { ellipse: { w: 134, h: 140, cx: s === 'L' ? -EYE_X : EYE_X }, stroke: { color: 'frame', width: 8 } });
+  art('glassesBridge', 'glasses', { d: 'M-23 -8C-10 -20 10 -20 23 -8', stroke: { color: 'frame', width: 7 } });
 
   // FX: question mark, sweat drops, Zzz, hearts, confetti sparkles.
   art('questionHook', 'question', { d: 'M-18 -20C-18 -46 18 -46 18 -20C18 -2 0 0 0 16', stroke: { color: 'accent', width: 12 } });
   art('questionDot', 'question', { ellipse: { w: 14, h: 14, cy: 38 }, fill: 'accent' });
   const drop = 'M0 -15C5 -7 9 -1 9 4C9 9 5 13 0 13C-5 13 -9 9 -9 4C-9 -1 -5 -7 0 -15Z';
   art('sweat1', 'sweat', { d: drop, fill: 'sweat' });
-  art('sweat2', 'sweat', { d: drop, fill: 'sweat', x: -470, y: 30, scaleX: 0.8, scaleY: 0.8 });
+  art('sweat2', 'sweat', { d: drop, fill: 'sweat', x: -500, y: 30, scaleX: 0.8, scaleY: 0.8 });
   const z = 'M-10 -10L10 -10L-10 10L10 10';
   art('z1', 'zzz', { d: z, stroke: { color: 'zzz', width: 5, join: 'round' }, scaleX: 0.7, scaleY: 0.7 });
   art('z2', 'zzz', { d: z, stroke: { color: 'zzz', width: 5, join: 'round' } });
@@ -391,7 +416,7 @@ export function buildRig() {
   const heartD = 'M0 12C-14 2 -22 -6 -22 -14C-22 -22 -14 -26 -8 -24C-4 -23 -1 -20 0 -16C1 -20 4 -23 8 -24C14 -26 22 -22 22 -14C22 -6 14 2 0 12Z';
   [[-70, 0], [0, -24], [70, 0]].forEach(([x, y], i) => art(`heart${i + 1}`, 'hearts', { d: heartD, fill: 'heart', x, y, scaleX: 0, scaleY: 0 }));
   const star = 'M0 -22C2 -7 7 -2 22 0C7 2 2 7 0 22C-2 7 -7 2 -22 0C-7 -2 -2 -7 0 -22Z';
-  const sparkleAt = [[-330, 120], [330, 90], [-270, -20], [280, -40], [0, -80]];
+  const sparkleAt = [[-340, 120], [340, 90], [-290, -20], [300, -40], [0, -70]];
   sparkleAt.forEach(([x, y], i) => art(`sparkle${i + 1}`, 'sparkles', { d: star, fill: i % 2 ? 'accent' : 'sparkle', x, y }));
 
   // Scale the head last: its children were placed in unscaled space.

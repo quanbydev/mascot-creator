@@ -116,7 +116,7 @@ stage.addEventListener('pointermove', (e) => {
   if (!$('#follow').checked) return;
   const rect = canvas.getBoundingClientRect();
   const { s, ox, oy } = containTransform(rect.width, rect.height, ARTBOARD.width, ARTBOARD.height);
-  const headX = ox + 500 * s, headY = oy + (inp.headOnly?.value ? 520 : 440) * s;
+  const headX = ox + 500 * s, headY = oy + (inp.headOnly?.value ? 520 : 430) * s;
   target.lookX = Math.max(-100, Math.min(100, ((e.clientX - rect.left - headX) / (220 * s)) * 100));
   target.lookY = Math.max(-100, Math.min(100, ((e.clientY - rect.top - headY) / (220 * s)) * 100));
 });

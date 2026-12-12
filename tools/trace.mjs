@@ -18,10 +18,10 @@ const { width: W, height: H, data } = img;
 // Palette sampled from the reference (Qee parts sheet).
 const CLASSES = {
   white: [255, 255, 255],
-  body: [0x68, 0x21, 0xa8],
-  shade: [0x5b, 0x1c, 0x98],
-  cream: [0xf6, 0xea, 0xd6],
-  orange: [0xf3, 0x9c, 0x34],
+  body: [0x4f, 0x1f, 0x9a],
+  shade: [0x43, 0x1a, 0x86],
+  cream: [0xfb, 0xf3, 0xe4],
+  orange: [0xe8, 0x94, 0x3a],
 };
 const classNames = Object.keys(CLASSES);
 const cls = new Uint8Array(W * H);
@@ -108,32 +108,31 @@ function traceMask(mask) {
 const byPoint = (x, y) => big.find((c) => c.id === compAt(x, y));
 // One sample point inside each exploded part on the sheet.
 const P = {
-  head: byPoint(700, 110),
-  tuftL: byPoint(110, 130), tuftR: byPoint(1290, 130),
-  beak: byPoint(160, 300),
-  hood: byPoint(1180, 335),
-  body: byPoint(700, 570),
-  wingL: byPoint(225, 620), wingR: byPoint(1205, 620),
-  footL: byPoint(616, 840), footR: byPoint(784, 840),
-  fluff: byPoint(300, 912),
+  head: byPoint(750, 86),
+  tuftL: byPoint(174, 107), tuftR: byPoint(1276, 107),
+  beak: byPoint(220, 273),
+  hood: byPoint(1058, 382),
+  bib: byPoint(270, 452),
+  body: byPoint(750, 669),
+  wingL: byPoint(342, 651), wingR: byPoint(1098, 651),
+  fluff: byPoint(240, 958),
+  footL: byPoint(676, 969), footR: byPoint(864, 969),
 };
 for (const [k, v] of Object.entries(P)) if (!v) throw new Error('missing part ' + k);
 
 const any = () => true;
 const is = (...names) => (p) => names.some((n) => cls[p] === C[n]);
-const HAND_Y = 716; // cuff line on the sheet: the feather hand is the wing below it
+const HAND_Y = 737; // cuff line on the sheet: the feather hand is the wing below it
 const jobs = {
   head: [P.head, any, { fill: 3 }], face: [P.head, is('cream'), { clean: 1 }],
   tuftL: [P.tuftL, any], tuftR: [P.tuftR, any],
   beak: [P.beak, any],
-  hood: [P.hood, any],
-  torso: [P.body, any, { fill: 3 }],
-  pocket: [P.body, (p, x, y) => y < 748 && cls[p] === C.shade, { clean: 1 }],
-  hem: [P.body, (p, x, y) => y >= 748 && cls[p] === C.shade, { clean: 1 }],
+  hood: [P.hood, any], bib: [P.bib, any],
+  torso: [P.body, any, { fill: 3 }], pocket: [P.body, is('shade'), { clean: 1 }],
   wingL: [P.wingL, any], handL: [P.wingL, (p, x, y) => y >= HAND_Y, {}],
   wingR: [P.wingR, any], handR: [P.wingR, (p, x, y) => y >= HAND_Y, {}],
-  footL: [P.footL, any], footR: [P.footR, any],
   fluff: [P.fluff, any],
+  footL: [P.footL, any], footR: [P.footR, any],
 };
 
 const out = { source: 'reference.jpeg', width: W, height: H, parts: {} };

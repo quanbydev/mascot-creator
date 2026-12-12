@@ -102,8 +102,8 @@ const waveAnim = anim('wave', 2.0, waveKeys);
 
 // Thinking: right hand to the chin, left wing folded across the belly, head
 // tilted, a question mark bobbing above.
-const thinkA = merge(wingTo('R', [640, 590], { tip: 16 }), wingTo('L', [560, 736], { tip: 8 }), spine(0, -1), shrug(1, 5), { head: { rot: 6 }, body: { dy: 0 }, question: { op: 1, dy: 0, rot: 8, s: 1 } });
-const thinkB = merge(wingTo('R', [636, 584], { tip: 22 }), wingTo('L', [556, 732], { tip: 12 }), spine(0, 1), shrug(0, 6), { head: { rot: 9 }, body: { dy: -2 }, question: { op: 1, dy: -14, rot: -4, s: 1.08 } });
+const thinkA = merge(wingTo('R', [642, 552], { tip: 16 }), wingTo('L', [580, 720], { tip: 8 }), spine(0, -1), shrug(1, 5), { head: { rot: 6 }, body: { dy: 0 }, question: { op: 1, dy: 0, rot: 8, s: 1 } });
+const thinkB = merge(wingTo('R', [638, 546], { tip: 22 }), wingTo('L', [576, 716], { tip: 12 }), spine(0, 1), shrug(0, 6), { head: { rot: 9 }, body: { dy: -2 }, question: { op: 1, dy: -14, rot: -4, s: 1.08 } });
 const thinking = anim('thinking', 3.6, [[0, thinkA, 'sine'], [1.8, thinkB, 'sine'], [3.6, thinkA]]);
 
 // Holding document: both hands grip an envelope in front of the belly.
@@ -347,7 +347,7 @@ export const AMBIENT_ANIMATIONS = [anim('ambient', AMB, [
 ])];
 
 // Blink: the blink lids drop over the eyes and lift again (double blink at the end).
-const LID_SHUT = 2.0;
+const LID_SHUT = 1.95;
 export const BLINK_ANIMATIONS = [anim('blink', 4.2, [
   [0, { blinkL: { sy: 0 }, blinkR: { sy: 0 } }, 'hold'],
   [3.0, { blinkL: { sy: 0 }, blinkR: { sy: 0 } }, 'easeIn'],
@@ -362,9 +362,9 @@ export const BLINK_ANIMATIONS = [anim('blink', 4.2, [
 // ---------------------------------------------------------------------------
 // Face layer (driven by `mood`)
 
-const MOUTHS = ['mouthSmile', 'mouthGrin', 'mouthTongue', 'mouthO', 'mouthFrown', 'mouthFlat', 'mouthSmirk'];
+const MOUTHS = ['mouthSmile', 'mouthSmileLip', 'mouthGrin', 'mouthTongue', 'mouthO', 'mouthFrown', 'mouthFlat', 'mouthSmirk'];
 // eyes: 'open' | 'happy' | 'closed', or [left, right] for a wink.
-const face = ({ eyes = 'open', lid = 0, eyeW = 1, eyeH = 1, brows = 0, browL = [0, 0], browR, mouth = ['mouthSmile'], mouthScale = 1, cheeks = 0 }) => {
+const face = ({ eyes = 'open', lid = 0, eyeW = 1, eyeH = 1, brows = 1, browL = [0, 0], browR, mouth = ['mouthSmile', 'mouthSmileLip'], mouthScale = 1, cheeks = 0 }) => {
   browR = browR || [-browL[0], browL[1]];
   const p = { mouthO: { s: mouthScale } };
   for (const m of MOUTHS) p[m] = { ...(p[m] || {}), op: mouth.includes(m) ? 1 : 0 };
@@ -384,14 +384,14 @@ const face = ({ eyes = 'open', lid = 0, eyeW = 1, eyeH = 1, brows = 0, browL = [
 export const FACES = {
   neutral: face({}),
   happy: face({ mouth: ['mouthGrin', 'mouthTongue'], cheeks: 1 }),
-  curious: face({ eyeW: 1.07, eyeH: 1.07, brows: 1, browL: [-4, -10], browR: [10, 2], mouth: ['mouthO'], mouthScale: 0.8 }),
-  confident: face({ lid: 0.55, brows: 1, browL: [10, 8], browR: [-4, -2], mouth: ['mouthSmirk'] }),
+  curious: face({ eyeW: 1.05, eyeH: 1.05, browL: [-6, -12], browR: [12, 4], mouth: ['mouthO'], mouthScale: 0.8 }),
+  confident: face({ lid: 0.5, browL: [12, 12], browR: [-4, -4], mouth: ['mouthSmirk'] }),
   winking: face({ eyes: ['open', 'happy'], mouth: ['mouthGrin', 'mouthTongue'], cheeks: 1 }),
-  determined: face({ lid: 0.7, brows: 1, browL: [20, 14], mouth: ['mouthFlat'] }),
-  sad: face({ lid: 0.4, brows: 1, browL: [-22, 0], mouth: ['mouthFrown'] }),
-  surprised: face({ eyeW: 1.1, eyeH: 1.1, brows: 1, browL: [0, -16], mouth: ['mouthO'], mouthScale: 1.3 }),
-  sleepy: face({ eyes: 'closed', mouth: ['mouthSmile'] }),
-  tired: face({ lid: 1.0, brows: 1, browL: [-14, 8], mouth: ['mouthO'], mouthScale: 0.8 }),
+  determined: face({ lid: 0.6, browL: [22, 20], mouth: ['mouthFlat'] }),
+  sad: face({ lid: 0.35, browL: [-24, 2], mouth: ['mouthFrown'] }),
+  surprised: face({ eyeW: 1.07, eyeH: 1.07, browL: [0, -16], mouth: ['mouthO'], mouthScale: 1.3 }),
+  sleepy: face({ eyes: 'closed', browL: [-6, 6], mouth: ['mouthFlat'] }),
+  tired: face({ lid: 0.95, browL: [-16, 12], mouth: ['mouthO'], mouthScale: 0.8 }),
 };
 export const FACE_ANIMATIONS = [
   ...MOODS.map((m) => anim(`face_${m}`, 1, [[0, FACES[m], 'hold'], [1, FACES[m]]])),
@@ -408,10 +408,10 @@ export const GLASSES_ANIMATIONS = [
 const look = (name, p) => anim(name, 0.5, [[0, p, 'hold'], [0.5, p]]);
 // The whole face slides a little and the glints shift inside the eyes.
 export const LOOK_ANIMATIONS = [
-  look('look_left', { face: { dx: -16 }, pupilL: { dx: -9 }, pupilR: { dx: -9 }, tuftL: { dx: 5 }, tuftR: { dx: 5 } }),
+  look('look_left', { face: { dx: -12 }, pupilL: { dx: -6 }, pupilR: { dx: -6 }, tuftL: { dx: 5 }, tuftR: { dx: 5 } }),
   look('look_center', { face: { dx: 0 }, pupilL: { dx: 0 }, pupilR: { dx: 0 }, tuftL: { dx: 0 }, tuftR: { dx: 0 } }),
-  look('look_right', { face: { dx: 16 }, pupilL: { dx: 9 }, pupilR: { dx: 9 }, tuftL: { dx: -5 }, tuftR: { dx: -5 } }),
-  look('look_up', { face: { dy: -9 }, pupilL: { dy: -8 }, pupilR: { dy: -8 } }),
+  look('look_right', { face: { dx: 12 }, pupilL: { dx: 6 }, pupilR: { dx: 6 }, tuftL: { dx: -5 }, tuftR: { dx: -5 } }),
+  look('look_up', { face: { dy: -8 }, pupilL: { dy: -7 }, pupilR: { dy: -7 } }),
   look('look_middle', { face: { dy: 0 }, pupilL: { dy: 0 }, pupilR: { dy: 0 } }),
-  look('look_down', { face: { dy: 8 }, pupilL: { dy: 8 }, pupilR: { dy: 8 } }),
+  look('look_down', { face: { dy: 7 }, pupilL: { dy: 5 }, pupilR: { dy: 5 } }),
 ];
