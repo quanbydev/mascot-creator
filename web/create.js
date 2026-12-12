@@ -16,12 +16,19 @@ const stage = $('#stage'), canvas = $('#canvas');
 let r = null, inp = {}, model = null, smName = 'Mascot';
 const label = (s) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const progress = (t) => { $('#progress').textContent = t; };
+const status = $('#status');
+const progress = (t, kind = '') => {
+  $('#progress').textContent = t; $('#progress').className = 'progress ' + kind;
+  status.textContent = t; status.className = 'status ' + kind; status.hidden = !t;
+};
+window.__makerReady = true;
 
 // ---- choosing a file ------------------------------------------------------------
 const pick = () => $('#file').click();
 $('#pick').onclick = pick;
-$('#file').onchange = (e) => e.target.files[0] && start(e.target.files[0]);
+$('#file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) start(f); };
+let pending = null;
+$('#consent').onchange = (e) => { if (e.target.checked && pending) { const f = pending; pending = null; start(f); } };
 const drop = $('#drop');
 drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -42,7 +49,12 @@ async function readFile(file) {
 }
 
 async function start(file) {
-  if (!$('#consent').checked) { progress('Please confirm you own or have the rights to this character (checkbox above).'); $('#consent').focus(); return; }
+  if (!$('#consent').checked) {
+    pending = file;
+    progress(`Got "${file.name}". Tick "I own this character" on the right to build it.`, 'need');
+    $('.consent').classList.add('flash'); setTimeout(() => $('.consent').classList.remove('flash'), 1600);
+    $('#consent').focus(); return;
+  }
   smName = ($('#name').value.trim() || file.name.replace(/\.[^.]+$/, '')).replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 24) || 'Mascot';
   $('#report').innerHTML = ''; progress('Reading the image…');
   await new Promise((ok) => setTimeout(ok, 30));
@@ -51,17 +63,18 @@ async function start(file) {
     const t0 = performance.now();
     const an = analyze(img, { onProgress: (m) => progress(m + '…') });
     showReport(an);
-    if (an.report.errors.length) { progress('Fix the problems above and upload again.'); return; }
+    if (an.report.errors.length) { progress(an.report.errors[0] + ' See the format rules.', 'bad'); return; }
     progress('Rigging and animating…');
     await new Promise((ok) => setTimeout(ok, 30));
     model = buildMascot(an, { name: smName });
     const bytes = compileModel(model);
-    progress(`Built in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${(bytes.length / 1024).toFixed(0)} KB`);
     await show(bytes);
+    progress(`Built in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${(bytes.length / 1024).toFixed(0)} KB`, 'good');
+    setTimeout(() => { status.hidden = true; }, 2500);
     offerDownloads(bytes);
   } catch (err) {
     console.error(err);
-    progress('Something went wrong: ' + err.message);
+    progress('Something went wrong: ' + (err?.message || err), 'bad');
   }
 }
 
