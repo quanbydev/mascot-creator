@@ -495,7 +495,7 @@ function colorsPanel() {
   }
   const presets = h('<div class="section"><h3>Quick themes</h3><div class="chips"></div></div>');
   const THEMES = {
-    'Brand': { body: '#5522a3', sleeve: '#4b1d95', shade: '#411983' },
+    'Brand': { body: '#5522a3', sleeve: '#481c90', shade: '#3d177c' },
     'Indigo': { body: '#3f43c4', sleeve: '#3539ad', shade: '#2b2f96' },
     'Magenta': { body: '#b8257f', sleeve: '#a21f70', shade: '#8a185e' },
     'Teal': { body: '#1f8a8a', sleeve: '#1a7979', shade: '#136464' },

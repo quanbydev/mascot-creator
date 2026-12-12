@@ -24,10 +24,11 @@ import { compose, mul, invert, angleOf } from '../riv/math.js';
 
 export const PALETTE = {
   body: '#5522a3', // purple (head, tufts, hoodie / body)
-  sleeve: '#4b1d95', // arms: a touch darker so they read against the body
-  shade: '#411983', // hood, pocket, hem, feather hands
+  sleeve: '#481c90', // arms: a touch darker so they read against the body
+  shade: '#3d177c', // hood, pocket, hem, feather hands
   line: '#2a0d5c', // small dark details (brows, prop outlines)
-  face: '#fbf3e4', // cream face, bib, belly, fluff, eyelids
+  face: '#fbf3e4', // cream face, bib, belly, eyelids
+  fluff: '#efe0c6', // belly fluff under the hem: a touch darker so it shows on white
   beak: '#e08b38',
   beakLow: '#c4622c',
   feet: '#e8963a',
@@ -345,7 +346,7 @@ export function buildRig() {
   art('shadow', 'root', { ellipse: { w: 390, h: 34, cy: 0 }, fill: 'shadow' });
 
   // Cream belly fluff and feet under the hoodie hem.
-  tracedShape('fluffShape', 'fluff', 'fluff', 'face', {});
+  tracedShape('fluffShape', 'fluff', 'fluff', 'fluff', {});
   for (const s of ['L', 'R']) {
     tracedShape(`foot${s}Shape`, `foot${s}`, `foot${s}`, 'feet', {});
     const cx = s === 'L' ? 118 : 222;
