@@ -1,0 +1,44 @@
+{
+  "name": "mascot-creator",
+  "version": "0.1.0",
+  "description": "Mascot Creator: turn a flat parts-sheet reference image into a bone-rigged Rive mascot, generated from code. First mascot: Hoot the owl.",
+  "keywords": [
+    "rive",
+    "mascot",
+    "owl",
+    "animation",
+    "state-machine",
+    "skinning",
+    "bones",
+    "character"
+  ],
+  "homepage": "https://github.com/quanbydev/mascot-creator#readme",
+  "bugs": {
+    "url": "https://github.com/quanbydev/mascot-creator/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quanbydev/mascot-creator.git"
+  },
+  "license": "CC-BY-4.0",
+  "author": "quanbydev",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs && node tools/serve.mjs",
+    "serve": "node tools/serve.mjs",
+    "trace": "node tools/trace.mjs",
+    "build:site": "node tools/build.mjs && node tools/site.mjs"
+  },
+  "dependencies": {
+    "@rive-app/canvas": "^2.43.1"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0",
+    "potrace": "^2.1.8"
+  }
+}

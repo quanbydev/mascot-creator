@@ -1,0 +1,17 @@
+Mascot Creator / Hoot the owl — Copyright (c) 2026 quanbydev
+
+This project is adapted from Kabi (https://github.com/bryllim/kabi-mascot),
+Copyright (c) 2026 Bryl Lim, licensed under the Creative Commons Attribution
+4.0 International License (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Changes from Kabi: the bull character (artwork, rig, poses, moods, state
+machine, T-shirt and gym props) was replaced with Hoot, an owl traced from a new
+reference sheet (reference.jpeg / reference.svg), with a wing rig, 2-bone wing
+IK helper, eyelid-based expressions, reading glasses, owl color skins and an
+updated viewer, editor and pose lab. The .riv compiler (src/riv/) and the build
+tooling are Kabi's, with minor edits.
+
+Third-party code is not covered by this notice: the Rive web runtime
+(@rive-app/canvas, MIT) is installed from npm and copied into web/vendor at
+build time under its own license.
