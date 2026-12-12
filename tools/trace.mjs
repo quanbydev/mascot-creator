@@ -121,12 +121,12 @@ function traceMask(mask) {
 const byPoint = (x, y) => big.find((c) => c.id === compAt(x, y));
 // One sample point inside each exploded part on the sheet.
 const P = {
-  head: byPoint(750, 86),
+  head: byPoint(750, 86), face: byPoint(170, 719),
   tuftL: byPoint(174, 134), tuftR: byPoint(1276, 134),
   beak: byPoint(220, 273),
   hood: byPoint(1058, 382),
   bib: byPoint(270, 452),
-  body: byPoint(750, 669),
+  body: byPoint(750, 669), pocket: byPoint(1183, 609),
   fluff: byPoint(240, 958),
   footL: byPoint(676, 969), footR: byPoint(864, 969),
 };
@@ -135,11 +135,11 @@ for (const [k, v] of Object.entries(P)) if (!v) throw new Error('missing part ' 
 const any = () => true;
 const is = (...names) => (p) => names.some((n) => cls[p] === C[n]);
 const jobs = {
-  head: [P.head, any, { fill: 3 }], face: [P.head, is('cream'), { clean: 1 }],
+  head: [P.head, any], face: [P.face, any],
   tuftL: [P.tuftL, any], tuftR: [P.tuftR, any],
   beak: [P.beak, any],
   hood: [P.hood, any], bib: [P.bib, any],
-  torso: [P.body, any, { fill: 3 }], pocket: [P.body, is('shade'), { clean: 1 }],
+  torso: [P.body, any], pocket: [P.pocket, any],
   fluff: [P.fluff, any],
   footL: [P.footL, any], footR: [P.footR, any],
 };

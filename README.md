@@ -37,7 +37,7 @@ npm run dev        # builds dist/ and serves http://localhost:5173/web/
 | --- | --- | --- |
 | `pose` | number | 0 idle · 1 wave · 2 thinking · 3 document · 4 tablet · 5 success · 6 presentLeft · 7 presentRight · 8 shrug · 9 clap · 10 heart · 11 curious · 12 sleep · 13 tired · 14 cheer · 15 celebrate · 16 dance · 17 stamp · 18 sign · 19 read |
 | `mood` | number | 0 neutral · 1 happy · 2 curious · 3 confident · 4 winking · 5 determined · 6 sad · 7 surprised · 8 sleepy · 9 tired |
-| `color` | number | 0 purple (brand) · 1 indigo · 2 magenta · 3 teal · 4 charcoal |
+| `color` | number | 0 purple (brand) · 1 indigo · 2 magenta · 3 teal · 4 charcoal (recolors body, sleeves and dark details) |
 | `glasses` | bool | round reading glasses (default off) |
 | `hoodie` | bool | hoodie on (default) or off, showing the cream belly |
 | `outline` | bool | light rim around the silhouette, for dark backgrounds |
@@ -68,7 +68,8 @@ root ─┬─ shadow
                             └─ props: envelope, tablet, paper        (hands carry the stylus, phone and stamp)
 ```
 
-- **Clean curves:** the parts sheet is rendered at 3x and traced, and the traced parts keep potrace's own curves (few, smooth beziers) instead of being resampled, the way Kabi does it. The hoodie, hood and tufts are skinned to their bones. Main parts carry a dark outline stroke.
+- **Clean curves:** the parts sheet is rendered at 3x and traced, and the traced parts keep potrace's own curves (few, smooth beziers) instead of being resampled, the way Kabi does it. The hoodie, hood and tufts are skinned to their bones.
+- **Flat style, no outlines:** like Kabi, parts are flat fills separated by tone (body, slightly darker sleeves, dark hood, pocket and feather hands), so same-colored parts merge into one clean silhouette. Every colored region is its own part on the sheet, so no edge is cut by color.
 - **Procedural arms:** like Kabi's, each arm is not traced but generated: one tapered sleeve outline with a round shoulder, sampled every ~10 px and skinned with soft weights, ending in the feather hand. Bends are smooth curves and the hand can't detach.
 - **`lift` vs `body`:** `lift` carries Qee off the ground (hops); `body` handles bobs and squashes that keep the feet planted.
 - **Wings:** 5 bones each, with bends spread over three joints and follow-through. Poses use screen angles (`wing(side, upper, fore)`) or a 2-bone IK helper (`wingTo(side, [x, y])`) that puts the hand on a point, which is how Qee grips props.

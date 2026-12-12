@@ -495,10 +495,10 @@ function colorsPanel() {
   }
   const presets = h('<div class="section"><h3>Quick themes</h3><div class="chips"></div></div>');
   const THEMES = {
-    'Brand': { body: '#6821a8', shade: '#5b1c98', line: '#3d0f78', beak: '#f39c34' },
-    'Indigo': { body: '#3b3fb8', shade: '#31349c', line: '#1e2070', beak: '#f39c34' },
-    'Magenta': { body: '#b8257f', shade: '#9c1c6b', line: '#6e104a', beak: '#f39c34' },
-    'Teal': { body: '#1f8a8a', shade: '#187272', line: '#0e4f4f', beak: '#f39c34' },
+    'Brand': { body: '#5522a3', sleeve: '#4b1d95', shade: '#411983' },
+    'Indigo': { body: '#3f43c4', sleeve: '#3539ad', shade: '#2b2f96' },
+    'Magenta': { body: '#b8257f', sleeve: '#a21f70', shade: '#8a185e' },
+    'Teal': { body: '#1f8a8a', sleeve: '#1a7979', shade: '#136464' },
   };
   for (const [name, t] of Object.entries(THEMES)) {
     const b = h(`<button class="chip">${name}</button>`);

@@ -12,6 +12,8 @@
 //                                  │                      │         └─ ○face ─ eyes, lids, brows, beak, mouths, cheeks, glasses
 //                                  │                      └─ ●shoulderL ─ ○wingL ─ ●upperWingL ●upperWingBL ●foreWingL ●foreWingBL ●wingTipL ─ ○handL (stylus)
 //                                  └─ ○props: envelope, tablet, paper            (handR carries the phone and stamp)
+// Flat fills, no outlines (like Kabi): parts are separated by tone, and
+// same-colored parts merge into one clean silhouette.
 // Traced parts keep potrace's own curves (few, smooth beziers), as in Kabi. The
 // arms (hoodie sleeves ending in feather hands) are drawn procedurally: one
 // densely-sampled tapered outline per arm, skinned with soft weights, so every
@@ -21,14 +23,15 @@ import { parsePath, transformContours, contoursToSvg } from '../riv/path.js';
 import { compose, mul, invert, angleOf } from '../riv/math.js';
 
 export const PALETTE = {
-  body: '#4f1f9a', // purple (head, hoodie, sleeves, tufts, hands)
-  shade: '#481c8f', // pocket
-  line: '#22094d', // outlines
-  face: '#fbf3e4', // cream face, bib, belly fluff, eyelids
-  beak: '#dd8a3a',
+  body: '#5522a3', // purple (head, tufts, hoodie / body)
+  sleeve: '#4b1d95', // arms: a touch darker so they read against the body
+  shade: '#411983', // hood, pocket, hem, feather hands
+  line: '#2a0d5c', // small dark details (brows, prop outlines)
+  face: '#fbf3e4', // cream face, bib, belly, fluff, eyelids
+  beak: '#e08b38',
   beakLow: '#c4622c',
   feet: '#e8963a',
-  beakLine: '#5a2a0c',
+  beakLine: '#b96a22',
   eye: '#0d0d0f',
   sclera: '#ffffff',
   glint: '#ffffff',
@@ -44,7 +47,7 @@ export const PALETTE = {
   ink: '#2b2b33',
   device: '#4a4d59',
   screen: '#ede4fb',
-  frame: '#22094d',
+  frame: '#2a0d5c',
   sweat: '#6cc4ff',
   zzz: '#8d97bd',
   sparkle: '#f39c34',
@@ -53,7 +56,6 @@ export const PALETTE = {
   shadow: '#4f1f9a2e',
   outline: '#ede4fb',
 };
-export const LINE_W = 7;
 
 // Character-sheet pixels -> assembled space.
 export const K = 1.8;
@@ -68,11 +70,11 @@ export const OUTLINE_WIDTH = 14;
 // Where the exploded reference parts get slid to form the standing owl
 // (the negatives of the offsets tools/gen-sheet.py uses to slide them apart).
 export const PART_OFFSETS = {
-  head: [-150, 180], face: [-150, 180],
+  head: [-150, 180], face: [340, -264],
   tuftL: [250, 150], tuftR: [-500, 150],
   beak: [380, 200],
   hood: [-620, 190], bib: [330, 120],
-  torso: [-150, 20], pocket: [-150, 20],
+  torso: [-150, 20], pocket: [-583, 170],
   fluff: [360, -120],
   footL: [-170, -100], footR: [-170, -100],
 };
@@ -100,7 +102,7 @@ export const JOINTS = {
 export const WING = { elbow: 0.45, wrist: 0.76, hand: 0.86 };
 // Sleeve shape: full width along the arm (fraction of its length), the cuff
 // position, and the three feather lobes of the hand at the tip.
-export const SLEEVE = { widths: [[0, 80], [0.22, 92], [0.48, 88], [0.68, 74], [0.8, 82]], cuff: 0.68, end: 0.8 };
+export const SLEEVE = { widths: [[0, 80], [0.22, 92], [0.48, 88], [0.68, 74], [0.8, 82]], cuff: 0.66, end: 0.8 };
 function wingJoints(side) {
   const S = JOINTS[`wing${side}`], T = JOINTS[`wingTip${side}`];
   const at = (f) => [+(S[0] + (T[0] - S[0]) * f).toFixed(2), +(S[1] + (T[1] - S[1]) * f).toFixed(2)];
@@ -220,9 +222,14 @@ function armArt(S, T) {
   const lobes = [[h * 1.02, 30], [h * 0.98, 14], [h * 0.8, 4], [h * 0.56, 6], [h * 0.42, 20], [h * 0.36, 32], [h * 0.3, 14], [h * 0.16, 2], [0, 0],
     [-h * 0.16, 2], [-h * 0.3, 14], [-h * 0.36, 32], [-h * 0.42, 20], [-h * 0.56, 6], [-h * 0.8, 4], [-h * 0.98, 14], [-h * 1.02, 30]]
     .map(([off, back]) => P(len - back, off));
-  const c = len * SLEEVE.cuff, cw = width(c) / 2;
-  const cuff = `M${P(c, cw).map(r2)}C${P(c + 9, cw * 0.4).map(r2)} ${P(c + 9, -cw * 0.4).map(r2)} ${P(c, -cw).map(r2)}`;
-  return { outline: closedSmooth([...sideA, ...lobes, ...sideB.reverse(), ...cap]), cuff };
+  // Feather hand: the tip of the same outline past the cuff line (bowed toward
+  // the shoulder), so it always stays flush with the sleeve.
+  const c = len * SLEEVE.cuff, hs = Math.max(2, Math.round((end - c) / 6));
+  const hA = [], hB = [];
+  for (let i = 0; i <= hs; i++) { const l = c + ((end - c) * i) / hs; hA.push(P(l, width(l) / 2)); hB.push(P(l, -width(l) / 2)); }
+  const cw = width(c) / 2, edge = [];
+  for (let k = 1; k < 6; k++) { const f = k / 6; edge.push(P(c - 7 * Math.sin(Math.PI * f), -cw + 2 * cw * f)); }
+  return { outline: closedSmooth([...sideA, ...lobes, ...sideB.reverse(), ...cap]), hand: closedSmooth([...hA, ...lobes, ...hB.reverse(), ...edge]) };
 }
 
 export function buildRig() {
@@ -331,8 +338,6 @@ export function buildRig() {
   rel('hearts', 'head', 0, -400, { opacity: 0 });
   rel('sparkles', 'root', 0, -640, { opacity: 0 });
 
-  const LINE = { color: 'line', width: LINE_W };
-  const THIN = { color: 'line', width: 5 };
   const SPINE = ['spine1', 'spine2'];
   const SK = { skin: SPINE, skinFalloff: 3 };
 
@@ -340,31 +345,31 @@ export function buildRig() {
   art('shadow', 'root', { ellipse: { w: 390, h: 34, cy: 0 }, fill: 'shadow' });
 
   // Cream belly fluff and feet under the hoodie hem.
-  tracedShape('fluffShape', 'fluff', 'fluff', 'face', { stroke: THIN });
+  tracedShape('fluffShape', 'fluff', 'fluff', 'face', {});
   for (const s of ['L', 'R']) {
-    tracedShape(`foot${s}Shape`, `foot${s}`, `foot${s}`, 'feet', { stroke: { color: 'beakLine', width: 5 } });
+    tracedShape(`foot${s}Shape`, `foot${s}`, `foot${s}`, 'feet', {});
     const cx = s === 'L' ? 118 : 222;
-    refArt(`foot${s}Toes`, `foot${s}`, `M${cx - 8} 383L${cx - 7} 393M${cx + 8} 383L${cx + 7} 393`, { stroke: { color: 'beakLine', width: 3.5 } });
+    refArt(`foot${s}Toes`, `foot${s}`, `M${cx - 8} 383L${cx - 7} 393M${cx + 8} 383L${cx + 7} 393`, { stroke: { color: 'beakLine', width: 4 } });
   }
 
   // Hoodie: body + kangaroo pocket + hem line, skinned to the spine.
-  tracedShape('torso', 'chest', 'torso', 'body', { stroke: LINE, ...SK });
+  tracedShape('torso', 'chest', 'torso', 'body', { ...SK });
   // Bare belly (hoodie off): a cream patch with a few feather ticks.
   refArt('bellyShape', 'bare', 'M170 232C212 232 236 262 236 298C236 330 208 354 170 354C132 354 104 330 104 298C104 262 128 232 170 232Z', { fill: 'face', ...SK });
   refArt('bellyTicks', 'bare', 'M150 268C154 274 160 274 164 268M178 268C182 274 188 274 192 268M164 290C168 296 174 296 178 290', { stroke: { color: 'paperLine', width: 4 }, ...SK });
-  tracedShape('pocket', 'gear', 'pocket', 'shade', { stroke: THIN, ...SK });
-  refArt('hemLine', 'gear', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: THIN, ...SK });
+  tracedShape('pocket', 'gear', 'pocket', 'shade', { ...SK });
+  refArt('hemLine', 'gear', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: { color: 'shade', width: 6 }, ...SK });
   // Zip pull and drawstrings.
   refArt('zipper', 'gear', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
-  refArt('zipperLine', 'gear', 'M170 286L170 302', { stroke: { color: 'line', width: 3 }, ...SK });
-  refArt('stringL', 'gear', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
-  refArt('stringR', 'gear', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
-  refArt('beadL', 'gear', 'M136 278L136 282', { stroke: { color: 'line', width: 8 }, ...SK });
-  refArt('beadR', 'gear', 'M200 278L200 282', { stroke: { color: 'line', width: 8 }, ...SK });
+  refArt('zipperLine', 'gear', 'M170 286L170 302', { stroke: { color: 'shade', width: 4 }, ...SK });
+  refArt('stringL', 'gear', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'face', width: 5 }, ...SK });
+  refArt('stringR', 'gear', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'face', width: 5 }, ...SK });
+  refArt('beadL', 'gear', 'M136 279L136 282', { stroke: { color: 'face', width: 9 }, ...SK });
+  refArt('beadR', 'gear', 'M200 279L200 282', { stroke: { color: 'face', width: 9 }, ...SK });
   // Q logo on the chest.
-  node('logo', 'spine2', ...R(217, 270));
-  qLogo('logoQ', 'logo', 0, 0, 23, 'logo', 9);
-  art('logoSwoosh', 'logo', { d: 'M-8 8C-6 -4 2 -10 10 -8', stroke: { color: 'logo', width: 5 } });
+  node('logo', 'spine2', ...R(222, 270));
+  qLogo('logoQ', 'logo', 0, 0, 20, 'logo', 8);
+  art('logoSwoosh', 'logo', { d: 'M-7 7C-5 -3 2 -8 8 -7', stroke: { color: 'logo', width: 4.5 } });
 
   // Props in front of the belly (behind the wings, so the hands grip them).
   art('docBody', 'doc', { d: rr(196, 128, 10), fill: 'paper', stroke: { color: 'line', width: 5 } });
@@ -388,13 +393,13 @@ export function buildRig() {
   // the hood and behind the head. One procedural outline each.
   for (const s of ['L', 'R']) {
     const bones = [`shoulder${s}`, ...WING_BONES(s)];
-    const { outline, cuff } = armArt(JOINTS[`wing${s}`], JOINTS[`wingTip${s}`]);
-    worldArt(`wing${s}Shape`, `wing${s}`, outline, { fill: 'body', stroke: LINE, skin: bones, skinFalloff: 4 });
-    worldArt(`cuff${s}`, `wing${s}`, cuff, { stroke: THIN, skin: bones, skinFalloff: 4 });
+    const { outline, hand } = armArt(JOINTS[`wing${s}`], JOINTS[`wingTip${s}`]);
+    worldArt(`wing${s}Shape`, `wing${s}`, outline, { fill: 'sleeve', skin: bones, skinFalloff: 4 });
+    worldArt(`hand${s}Shape`, `wing${s}`, hand, { fill: 'shade', skin: bones, skinFalloff: 4 });
   }
   // The hood drapes over the shoulders, so the sleeves come out from under it.
   tracedShape('bibShape', 'gear', 'bib', 'face', { ...SK });
-  tracedShape('hoodShape', 'gear', 'hood', 'body', { stroke: LINE, ...SK });
+  tracedShape('hoodShape', 'gear', 'hood', 'shade', { ...SK });
   // Hand props, in front of the hands.
   art('stylusBody', 'stylus', { d: rr(11, 96, 5.5), fill: 'ink', rotation: -28, x: 14, y: 2 });
   art('stylusTip', 'stylus', { ellipse: { w: 9, h: 13 }, fill: 'paperLine', rotation: -28, x: 37, y: 45 });
@@ -406,12 +411,10 @@ export function buildRig() {
   art('stampKnob', 'stamp', { ellipse: { w: 46, h: 30 }, fill: 'line', y: -6 });
 
   // Feather tufts, behind the head.
-  for (const s of ['L', 'R']) tracedShape(`tuft${s}Shape`, `tuft${s}`, `tuft${s}`, 'body', { stroke: { color: 'line', width: LINE_W * 2 }, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
+  for (const s of ['L', 'R']) tracedShape(`tuft${s}Shape`, `tuft${s}`, `tuft${s}`, 'body', { skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
 
   // Head: smooth round purple head, cream face with the widow's peak.
-  tracedShape('headShape', 'head', 'head', 'body', { stroke: LINE });
-  // Fill-only tuft copies over the head's outline, so tufts and cap read as one shape.
-  for (const s of ['L', 'R']) tracedShape(`tuft${s}Fill`, `tuft${s}`, `tuft${s}`, 'body', { skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
+  tracedShape('headShape', 'head', 'head', 'body', {});
   tracedShape('faceDisc', 'head', 'face', 'face', {});
   for (const s of ['L', 'R']) art(`cheek${s}Shape`, `cheek${s}`, { ellipse: { w: 46, h: 24 }, fill: 'blush' });
 
@@ -419,7 +422,7 @@ export function buildRig() {
   // eyelids grow down from the top: `lid` for moods, `blink` for blinks, so the
   // two layers never fight over one property.
   for (const s of ['L', 'R']) {
-    art(`eyeWhite${s}`, `eyeOpen${s}`, { ellipse: { w: EYE_RX * 2, h: EYE_RY * 2 }, fill: 'sclera', stroke: { color: 'eye', width: 4.5 } });
+    art(`eyeWhite${s}`, `eyeOpen${s}`, { ellipse: { w: EYE_RX * 2, h: EYE_RY * 2 }, fill: 'sclera', stroke: { color: 'eye', width: 4 } });
     art(`eyeBall${s}`, `pupil${s}`, { ellipse: { w: 49 * K, h: 57 * K }, fill: 'eye' });
     art(`glintBig${s}`, `pupil${s}`, { ellipse: { w: 14 * K, h: 15 * K, cx: 7 * K, cy: -14 * K }, fill: 'glint' });
     art(`glintSmall${s}`, `pupil${s}`, { ellipse: { w: 5 * K, h: 5 * K, cx: -9 * K, cy: 13 * K }, fill: 'glint' });
@@ -437,15 +440,15 @@ export function buildRig() {
   // Mouths under the upper beak (driven by the `mood` layer). The default is a
   // small open smile: dark mouth with the lower beak as its lip.
   const BL = { color: 'beakLine', width: 4 };
-  art('mouthSmile', 'beak', { d: 'M-19 18C-9 24 9 24 19 18C18 50 -18 50 -19 18Z', fill: 'mouth', stroke: BL });
+  art('mouthSmile', 'beak', { d: 'M-19 18C-9 24 9 24 19 18C18 50 -18 50 -19 18Z', fill: 'mouth' });
   art('mouthSmileLip', 'beak', { d: 'M-14 41C-6 33 6 33 14 41C9 50 -9 50 -14 41Z', fill: 'beakLow' });
-  art('mouthGrin', 'beak', { d: 'M-22 16C-10 22 10 22 22 16C21 60 -21 60 -22 16Z', fill: 'mouth', stroke: BL, opacity: 0 });
+  art('mouthGrin', 'beak', { d: 'M-22 16C-10 22 10 22 22 16C21 60 -21 60 -22 16Z', fill: 'mouth', opacity: 0 });
   art('mouthTongue', 'beak', { d: 'M-13 46C-6 36 6 36 13 46C8 58 -8 58 -13 46Z', fill: 'tongue', opacity: 0 });
-  art('mouthO', 'beak', { ellipse: { w: 22, h: 26, cy: 36 }, fill: 'mouth', stroke: BL, opacity: 0 });
+  art('mouthO', 'beak', { ellipse: { w: 22, h: 26, cy: 36 }, fill: 'mouth', opacity: 0 });
   art('mouthFrown', 'beak', { d: 'M-15 40C-7 30 7 30 15 40', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
   art('mouthFlat', 'beak', { d: 'M-13 34L13 34', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
   art('mouthSmirk', 'beak', { d: 'M-13 32C-4 38 8 36 20 26', stroke: { color: 'beakLine', width: 5 }, opacity: 0 });
-  tracedShape('beakShape', 'beak', 'beak', 'beak', { stroke: BL });
+  tracedShape('beakShape', 'beak', 'beak', 'beak', {});
 
   // Round reading glasses (toggle).
   for (const s of ['L', 'R']) art(`glassesRim${s}`, 'glasses', { ellipse: { w: 134, h: 140, cx: s === 'L' ? -EYE_X : EYE_X }, stroke: { color: 'frame', width: 8 } });

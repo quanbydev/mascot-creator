@@ -42,18 +42,18 @@ function viewAnimations() {
 
 // Body colors for the `color` input. Index 0 uses the palette, so palette edits
 // in the editor still change the default look; the others are fixed recolors.
-// Each skin recolours the purple feathers + hoodie, the darker hoodie details
-// and the outlines. Index 0 uses the palette (the brand purple).
+// Each skin recolours the three purples: body, sleeves and the darker details.
+// Index 0 uses the palette (the brand purple).
 export const SKINS = [
-  { name: 'purple', body: 'body', shade: 'shade', line: 'line' },
-  { name: 'indigo', body: '#3b3fb8', shade: '#31349c', line: '#1e2070' },
-  { name: 'magenta', body: '#b8257f', shade: '#9c1c6b', line: '#6e104a' },
-  { name: 'teal', body: '#1f8a8a', shade: '#187272', line: '#0e4f4f' },
-  { name: 'charcoal', body: '#4a4d59', shade: '#3d404a', line: '#25272e' },
+  { name: 'purple', body: 'body', sleeve: 'sleeve', shade: 'shade' },
+  { name: 'indigo', body: '#3f43c4', sleeve: '#3539ad', shade: '#2b2f96' },
+  { name: 'magenta', body: '#b8257f', sleeve: '#a21f70', shade: '#8a185e' },
+  { name: 'teal', body: '#1f8a8a', sleeve: '#1a7979', shade: '#136464' },
+  { name: 'charcoal', body: '#4a4d59', sleeve: '#40434e', shade: '#34363f' },
 ];
 
 /** Hoodie on/off: fades the hoodie details out and the bare belly in. */
-const HOODIE_PARTS = ['gear', 'logoQRing', 'logoQTail', 'logoSwoosh', 'cuffL', 'cuffR'];
+const HOODIE_PARTS = ['gear', 'logoQRing', 'logoQTail', 'logoSwoosh'];
 function hoodieAnimations() {
   const pose = (on) => [
     ...HOODIE_PARTS.map((target) => ({ target, prop: 'opacity', keys: [[0, on ? 1 : 0, 'hold']] })),
@@ -78,12 +78,12 @@ function outlineAnimations(palette) {
 /** One held pose per skin that recolors every body/belly-filled shape. */
 function skinAnimations(shapes, palette) {
   const hex = (c) => (c.startsWith('#') ? c : palette[c]);
+  const KEYS = ['body', 'sleeve', 'shade'];
+  const keyOf = (s) => (KEYS.includes(s.fill) ? s.fill : !s.fill && s.stroke && KEYS.includes(s.stroke.color) ? s.stroke.color : null);
+  const targets = shapes.filter((s) => keyOf(s) && !s.id.endsWith('Outline'));
   return SKINS.map((skin) => ({
     name: `color_${skin.name}`, duration: 0.5, loop: 'loop', fps: 60,
-    tracks: [
-      ...shapes.filter((s) => s.fill === 'body' || s.fill === 'shade').map((s) => ({ target: s.id, prop: 'color', keys: [[0, hex(skin[s.fill]), 'hold']] })),
-      ...shapes.filter((s) => s.stroke?.color === 'line' && s.fill).map((s) => ({ target: s.id, prop: 'strokeColor', keys: [[0, hex(skin.line), 'hold']] })),
-    ],
+    tracks: targets.map((s) => ({ target: s.id, prop: 'color', keys: [[0, hex(skin[keyOf(s)]), 'hold']] })),
   }));
 }
 
