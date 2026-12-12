@@ -275,7 +275,12 @@ function readFace(cell, bg, pal, keys, C, report) {
       if (hit) { c.used = true; lipKey = lipKey || keys[k]; for (let i = 0; i < W * H; i++) if (cm[i]) m[i] = 1; box = [Math.min(box[0], c.x0), Math.min(box[1], c.y0), Math.max(box[2], c.x1 + 1), Math.max(box[3], c.y1 + 1)]; }
     }
     face.mouth = { box, open: (box[3] - box[1]) / (box[2] - box[0]) > 0.32, key: keys[classAt(mouthC)], lipKey };
-    erase.push(dilate(m, W, H, 2));
+    const mm = dilate(m, W, H, 2);
+    // paint the mouth out in the face colour just below it, not whatever touches it (a beak, a muzzle edge)
+    const bx = Math.round((box[0] + box[2]) / 2), by = Math.min(H - 1, Math.round(box[3] + Math.max(6, (box[3] - box[1]) * 0.35)));
+    const below = L[by * W + bx];
+    if (below && below !== classAt(mouthC) + 1) mm.forceK = below;
+    erase.push(mm);
   }
   // cheeks: pink blobs below the eyes
   for (const c of sc) {
