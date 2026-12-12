@@ -302,7 +302,7 @@ function measureArm(cell, bg, pal, keys) {
   const colourAt = (t) => { const cnt = {}; const s = samples.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a)); for (let o = s.lo * U * 0.8; o <= s.hi * U * 0.8; o += 1) { const p = at(t, o); const k = M[Math.round(p[1]) * W + Math.round(p[0])]; if (k) cnt[k] = (cnt[k] || 0) + 1; } return +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || 0; };
   const sleeve = colourAt(0.3);
   let cuff = null;
-  for (let t = 0.97; t > 0.45; t -= 0.01) { if (colourAt(t) === sleeve) { cuff = t + 0.01; break; } }
+  for (let t = 0.97; t > 0.12; t -= 0.01) { if (colourAt(t) === sleeve) { cuff = t + 0.01; break; } }
   const hand = cuff && cuff < 0.95 ? colourAt(Math.min(0.97, cuff + 0.06)) : sleeve;
   // tip outline: how far the shape reaches along the arm at each offset across it
   const tipFrom = 0.78, s0 = samples.reduce((a, b) => (Math.abs(b.t - tipFrom) < Math.abs(a.t - tipFrom) ? b : a));
