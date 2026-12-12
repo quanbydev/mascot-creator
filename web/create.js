@@ -48,8 +48,8 @@ async function readFile(file) {
   return g.getImageData(0, 0, c.width, c.height);
 }
 
-async function start(file) {
-  if (!$('#consent').checked) {
+async function start(file, own = false) {
+  if (!own && !$('#consent').checked) {
     pending = file;
     progress(`Got "${file.name}". Tick "I own this character" on the right to build it.`, 'need');
     $('.consent').classList.add('flash'); setTimeout(() => $('.consent').classList.remove('flash'), 1600);
@@ -149,3 +149,11 @@ canvas.addEventListener('click', () => r && inp.poke?.fire());
   if (r) for (const k of ['lookX', 'lookY']) { gaze[k] += (target[k] - gaze[k]) * 0.12; if (inp[k]) inp[k].value = Math.round(gaze[k] * 10) / 10; }
   requestAnimationFrame(tick);
 })();
+
+// A page can ask for one of our own example sheets to be built on open (data-autoload on <body>).
+const auto = document.body.dataset.autoload;
+if (auto) {
+  $('#name').value = document.body.dataset.name || '';
+  fetch(auto).then((res) => res.blob()).then((b) => start(new File([b], auto.split('/').pop(), { type: b.type }), true))
+    .catch((e) => progress('Could not load the example: ' + e.message, 'bad'));
+}
