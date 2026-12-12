@@ -23,7 +23,10 @@ def put(cell, layers, xc, yn):
     """paint [(mask2x, colour)] into a cell; crop point (xc, yn) lands on frame point (300, 348)"""
     col, row = (cell - 1) % 5, (cell - 1) // 5
     for m, colour in layers:
-        im = Image.fromarray((m * 255).astype('uint8')).resize((round(m.shape[1] * K / 2), round(m.shape[0] * K / 2)), Image.LANCZOS)
+        # smooth the traced edge (the screenshot's stair-steps and wobble), then keep it crisp
+        n = m.sum(); g = nd.gaussian_filter(m.astype(np.float32), 6.5 if n > 30000 else 3.4 if n > 6000 else 1.6)
+        g = np.clip((g - 0.5) * 5 + 0.5, 0, 1)
+        im = Image.fromarray((g * 255).astype('uint8')).resize((round(m.shape[1] * K / 2), round(m.shape[0] * K / 2)), Image.LANCZOS)
         ox = col * CS + round(300 * CS / 600 - xc * K); oy = row * CS + round(348 * CS / 600 - yn * K)
         sheet.paste(Image.new('RGB', im.size, colour), (ox, oy), im)
 
@@ -59,10 +62,12 @@ put(9, [(shirt, C['dgreen']), (L('f332'), C['f2'])], XB, YB)
 arm = [(L('f219'), C['f2']), (L('green4'), C['green']), (L('hand55'), C['hand'])]
 put(8, arm, XB, YB); put(6, [(mirror(m, b2), c) for m, c in arm], XB, YB)
 toes = [L(i) for i, c in W.items() if c['cls'] == 'f2' and c['area'] < 400 and c['y0'] > 900]
-footL, footR = L('hand56'), L('hand57')
+torso = shirt | legs
+tuck = lambda m: m | (nd.binary_dilation(m, iterations=16) & torso)   # extend a part a little under the body so no gap opens at the join
+footL, footR = tuck(L('hand56')), tuck(L('hand57'))
 put(11, [(footL, C['hand'])] + [(t & footL, C['f2']) for t in toes], XB, YB)
 put(13, [(footR, C['hand'])] + [(t & footR, C['f2']) for t in toes], XB, YB)
-put(12, [(L('f333'), C['f3'])], XB, YB)
+put(12, [(tuck(L('f333')), C['f3'])], XB, YB)
 sheet.save('/home/claude/v2/tarsier-parts.png')
 # stacked check
 st = Image.new('RGB', (CS, CS), '#ffffff')

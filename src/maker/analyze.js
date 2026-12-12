@@ -216,10 +216,12 @@ function readFace(cell, bg, pal, keys, C, report) {
     // a rim found on one eye only (the other is partly hidden or uneven) is shared, and both use the thinner width
     if (a.rim || b.rim) {
       const w = Math.min(a.rim ? a.rim.width : Infinity, b.rim ? b.rim.width : Infinity), key = (a.rim || b.rim).key;
+      const wMax = Math.max(a.rim ? a.rim.width : 0, b.rim ? b.rim.width : 0);
       [a, b].forEach((e, i) => {
         e.rim = { key, width: w };
         const r = Math.min(e.box[2] - e.box[0], e.box[3] - e.box[1]) / 2;
-        erase[i] = ellipseMask(W, H, e.box, Math.max(1.14, 1 + (w + 3) / r)); erase[i].rimmed = true;
+        // lift off the whole drawn rim (its widest part), so no slivers of it stay on the head
+        erase[i] = ellipseMask(W, H, e.box, Math.max(1.14, 1 + (wMax * 1.25 + 4) / r)); erase[i].rimmed = true;
       });
     }
     const fk = L[my * W + mx];

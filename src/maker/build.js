@@ -200,7 +200,7 @@ export function buildMascot(an, { name = 'Mascot', autoBlush = true } = {}) {
     maxEyeR = Math.max(maxEyeR, rx);
     node(`eye${s}`, 'face', ...ec);
     if (e.rim) { // the patch left where the eye was lifted off the head: one even face colour under both eyes
-      const rxp = (e.box[2] - e.box[0]) / 2, ryp = (e.box[3] - e.box[1]) / 2, sc = Math.max(1.14, 1 + (e.rim.width + 3) / Math.min(rxp, ryp)) * 1.03;
+      const rxp = (e.box[2] - e.box[0]) / 2, ryp = (e.box[3] - e.box[1]) / 2, sc = Math.max(1.14, 1 + (e.rim.width * 2 + 6) / Math.min(rxp, ryp)) * 1.03;
       art(`eyeSocket${s}`, `eye${s}`, { ellipse: { w: rx * 2 * sc, h: ry * 2 * sc }, fill: lidFor(i) });
     }
     rel(`eyeOpen${s}`, `eye${s}`, 0, 0);
