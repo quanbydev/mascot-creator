@@ -219,8 +219,8 @@ function armArt(S, T) {
   // feather lobes: [across, along (px before the tip)]
   const h = width(end) / 2;
   // three rounded feather fingers: [across, along (px before the tip)]
-  const lobes = [[h * 1.02, 30], [h * 0.98, 14], [h * 0.8, 4], [h * 0.56, 6], [h * 0.42, 20], [h * 0.36, 32], [h * 0.3, 14], [h * 0.16, 2], [0, 0],
-    [-h * 0.16, 2], [-h * 0.3, 14], [-h * 0.36, 32], [-h * 0.42, 20], [-h * 0.56, 6], [-h * 0.8, 4], [-h * 0.98, 14], [-h * 1.02, 30]]
+  const lobes = [[h * 1.02, 30], [h * 0.98, 14], [h * 0.8, 4], [h * 0.56, 6], [h * 0.42, 18], [h * 0.36, 26], [h * 0.3, 13], [h * 0.16, 2], [0, 0],
+    [-h * 0.16, 2], [-h * 0.3, 13], [-h * 0.36, 26], [-h * 0.42, 18], [-h * 0.56, 6], [-h * 0.8, 4], [-h * 0.98, 14], [-h * 1.02, 30]]
     .map(([off, back]) => P(len - back, off));
   // Feather hand: the tip of the same outline past the cuff line (bowed toward
   // the shoulder), so it always stays flush with the sleeve.
@@ -362,12 +362,12 @@ export function buildRig() {
   // Zip pull and drawstrings.
   refArt('zipper', 'gear', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
   refArt('zipperLine', 'gear', 'M170 286L170 302', { stroke: { color: 'shade', width: 4 }, ...SK });
-  refArt('stringL', 'gear', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'face', width: 5 }, ...SK });
-  refArt('stringR', 'gear', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'face', width: 5 }, ...SK });
-  refArt('beadL', 'gear', 'M136 279L136 282', { stroke: { color: 'face', width: 9 }, ...SK });
-  refArt('beadR', 'gear', 'M200 279L200 282', { stroke: { color: 'face', width: 9 }, ...SK });
+  refArt('stringL', 'gear', 'M140 240C139 254 139 266 140 278', { stroke: { color: 'face', width: 5 }, ...SK });
+  refArt('stringR', 'gear', 'M196 240C197 254 197 266 196 278', { stroke: { color: 'face', width: 5 }, ...SK });
+  refArt('beadL', 'gear', 'M140 279L140 282', { stroke: { color: 'face', width: 9 }, ...SK });
+  refArt('beadR', 'gear', 'M196 279L196 282', { stroke: { color: 'face', width: 9 }, ...SK });
   // Q logo on the chest.
-  node('logo', 'spine2', ...R(222, 270));
+  node('logo', 'spine2', ...R(224, 271));
   qLogo('logoQ', 'logo', 0, 0, 20, 'logo', 8);
   art('logoSwoosh', 'logo', { d: 'M-7 7C-5 -3 2 -8 8 -7', stroke: { color: 'logo', width: 4.5 } });
 
@@ -429,6 +429,8 @@ export function buildRig() {
     const w = EYE_RX + 10;
     const LID = `M${-w} -6L${w} -6L${w} 50C${w * 0.5} 76 ${-w * 0.5} 76 ${-w} 50Z`;
     art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: 'face' });
+    // upper-lid line along the lid's lower edge, shown only while a mood lowers the lid
+    art(`lidEdge${s}`, `lid${s}`, { d: 'M-42 56C-22 76 22 76 42 56', stroke: { color: 'eye', width: 5, transformAffectsStroke: false }, opacity: 0 });
     art(`blink${s}Shape`, `blink${s}`, { d: LID, fill: 'face' });
     art(`eyeHappy${s}`, `eye${s}`, { d: 'M-42 16C-24 -26 24 -26 42 16', stroke: { color: 'eye', width: 10 }, opacity: 0 });
     art(`eyeClosed${s}`, `eye${s}`, { d: 'M-42 -2C-24 26 24 26 42 -2', stroke: { color: 'eye', width: 10 }, opacity: 0 });

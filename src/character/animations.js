@@ -102,8 +102,8 @@ const waveAnim = anim('wave', 2.0, waveKeys);
 
 // Thinking: right hand to the chin, left wing folded across the belly, head
 // tilted, a question mark bobbing above.
-const thinkA = merge(wingTo('R', [642, 552], { tip: 16 }), wingTo('L', [580, 720], { tip: 8 }), spine(0, -1), shrug(1, 5), { head: { rot: 6 }, body: { dy: 0 }, question: { op: 1, dy: 0, rot: 8, s: 1 } });
-const thinkB = merge(wingTo('R', [638, 546], { tip: 22 }), wingTo('L', [576, 716], { tip: 12 }), spine(0, 1), shrug(0, 6), { head: { rot: 9 }, body: { dy: -2 }, question: { op: 1, dy: -14, rot: -4, s: 1.08 } });
+const thinkA = merge(wingTo('R', [742, 566], { bend: -1, tip: 10 }), wingTo('L', [640, 716], { tip: 8 }), spine(0, -1), shrug(1, 5), { head: { rot: 6 }, body: { dy: 0 }, question: { op: 1, dy: 0, rot: 8, s: 1 } });
+const thinkB = merge(wingTo('R', [738, 558], { bend: -1, tip: 16 }), wingTo('L', [636, 712], { tip: 12 }), spine(0, 1), shrug(0, 6), { head: { rot: 9 }, body: { dy: -2 }, question: { op: 1, dy: -14, rot: -4, s: 1.08 } });
 const thinking = anim('thinking', 3.6, [[0, thinkA, 'sine'], [1.8, thinkB, 'sine'], [3.6, thinkA]]);
 
 // Holding document: both hands grip an envelope in front of the belly.
@@ -375,6 +375,7 @@ const face = ({ eyes = 'open', lid = 0, eyeW = 1, eyeH = 1, brows = 1, browL = [
       [`eyeHappy${s}`]: { op: e === 'happy' ? 1 : 0 },
       [`eyeClosed${s}`]: { op: e === 'closed' ? 1 : 0 },
       [`lid${s}`]: { sy: e === 'open' ? lid : 0 },
+      [`lidEdge${s}`]: { op: e === 'open' && lid > 0 ? 1 : 0 },
       [`brow${s}`]: { op: brows, rot: (s === 'L' ? browL : browR)[0], dy: (s === 'L' ? browL : browR)[1] },
       [`cheek${s}`]: { op: cheeks },
     });
