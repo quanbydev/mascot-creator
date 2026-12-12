@@ -38,6 +38,7 @@
     "@rive-app/canvas": "^2.43.1"
   },
   "devDependencies": {
+    "esbuild": "^0.24.2",
     "jpeg-js": "^0.4.4",
     "pngjs": "^7.0.0",
     "potrace": "^2.1.8"

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1800" viewBox="0 0 3000 1800">
+  <!-- Mascot upload template. Draw each part in its cell, then HIDE OR DELETE the "Guides" layer before exporting.
+       Every cell (except 10, the held item) is the same frame: put each part exactly where it sits on the
+       assembled character, so that stacking the cells rebuilds it. Feet stand on the ground line. -->
+  <rect id="Background" width="3000" height="1800" fill="#ffffff"/>
+  <g id="Guides">
+        <rect x="1" y="1" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="30" y="30" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="300" y1="30" x2="300" y2="570" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="30" y1="560" x2="570" y2="560" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="566" y="552" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="40" y="64" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">1  LEFT EAR / TUFT / HORN</text>
+    <text x="40" y="90" font-family="Arial" font-size="18" fill="#8a84a0">optional</text>
+    <rect x="601" y="1" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="630" y="30" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="900" y1="30" x2="900" y2="570" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="630" y1="560" x2="1170" y2="560" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1166" y="552" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="640" y="64" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">2  HEAD</text>
+    <text x="640" y="90" font-family="Arial" font-size="18" fill="#8a84a0">required · full face, eyes open</text>
+    <rect x="1201" y="1" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1230" y="30" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="1500" y1="30" x2="1500" y2="570" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="1230" y1="560" x2="1770" y2="560" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1766" y="552" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="1240" y="64" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">3  RIGHT EAR / TUFT / HORN</text>
+    <text x="1240" y="90" font-family="Arial" font-size="18" fill="#8a84a0">optional</text>
+    <rect x="1801" y="1" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1830" y="30" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="2100" y1="30" x2="2100" y2="570" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="1830" y1="560" x2="2370" y2="560" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="2366" y="552" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="1840" y="64" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">4  HAT</text>
+    <text x="1840" y="90" font-family="Arial" font-size="18" fill="#8a84a0">optional</text>
+    <rect x="2401" y="1" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="2430" y="30" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="2700" y1="30" x2="2700" y2="570" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="2430" y1="560" x2="2970" y2="560" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="2966" y="552" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="2440" y="64" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">5  GLASSES</text>
+    <text x="2440" y="90" font-family="Arial" font-size="18" fill="#8a84a0">optional · lenses see-through</text>
+    <rect x="1" y="601" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="30" y="630" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="300" y1="630" x2="300" y2="1170" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="30" y1="1160" x2="570" y2="1160" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="566" y="1152" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="40" y="664" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">6  LEFT ARM</text>
+    <text x="40" y="690" font-family="Arial" font-size="18" fill="#8a84a0">required · hanging down, hand at bottom</text>
+    <rect x="601" y="601" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="630" y="630" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="900" y1="630" x2="900" y2="1170" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="630" y1="1160" x2="1170" y2="1160" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1166" y="1152" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="640" y="664" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">7  BODY</text>
+    <text x="640" y="690" font-family="Arial" font-size="18" fill="#8a84a0">required · bare, no clothes</text>
+    <rect x="1201" y="601" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1230" y="630" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="1500" y1="630" x2="1500" y2="1170" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="1230" y1="1160" x2="1770" y2="1160" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1766" y="1152" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="1240" y="664" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">8  RIGHT ARM</text>
+    <text x="1240" y="690" font-family="Arial" font-size="18" fill="#8a84a0">required · hanging down</text>
+    <rect x="1801" y="601" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1830" y="630" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="2100" y1="630" x2="2100" y2="1170" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="1830" y1="1160" x2="2370" y2="1160" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="2366" y="1152" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="1840" y="664" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">9  OUTFIT</text>
+    <text x="1840" y="690" font-family="Arial" font-size="18" fill="#8a84a0">optional · worn over the body</text>
+    <rect x="2401" y="601" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="2430" y="630" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="2440" y="664" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">10  HELD ITEM</text>
+    <text x="2440" y="690" font-family="Arial" font-size="18" fill="#8a84a0">optional · centred</text>
+    <rect x="1" y="1201" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="30" y="1230" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="300" y1="1230" x2="300" y2="1770" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="30" y1="1760" x2="570" y2="1760" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="566" y="1752" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="40" y="1264" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">11  LEFT FOOT</text>
+    <text x="40" y="1290" font-family="Arial" font-size="18" fill="#8a84a0">required</text>
+    <rect x="601" y="1201" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="630" y="1230" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="900" y1="1230" x2="900" y2="1770" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="630" y1="1760" x2="1170" y2="1760" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1166" y="1752" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="640" y="1264" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">12  TAIL</text>
+    <text x="640" y="1290" font-family="Arial" font-size="18" fill="#8a84a0">optional</text>
+    <rect x="1201" y="1201" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1230" y="1230" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <line x1="1500" y1="1230" x2="1500" y2="1770" stroke="#d8eef0" stroke-width="2"/>
+    <line x1="1230" y1="1760" x2="1770" y2="1760" stroke="#f3c9a8" stroke-width="3"/>
+    <text x="1766" y="1752" font-family="Arial" font-size="15" fill="#e0a37a" text-anchor="end">ground</text>
+    <text x="1240" y="1264" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">13  RIGHT FOOT</text>
+    <text x="1240" y="1290" font-family="Arial" font-size="18" fill="#8a84a0">required</text>
+    <rect x="1801" y="1201" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="1830" y="1230" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="1840" y="1264" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">14  LEAVE EMPTY</text>
+    <rect x="2401" y="1201" width="598" height="598" fill="none" stroke="#c9c3dc" stroke-width="2"/>
+    <rect x="2430" y="1230" width="540" height="540" fill="none" stroke="#ebe7f5" stroke-width="2" stroke-dasharray="10 8"/>
+    <text x="2440" y="1264" font-family="Arial" font-weight="bold" font-size="24" fill="#5b2fa0">15  LEAVE EMPTY</text>
+  </g>
+  <g id="Artwork"></g>
+</svg>

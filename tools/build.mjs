@@ -21,6 +21,14 @@ const model = modelArg >= 0
 const vendor = path.join(ROOT, 'web/vendor');
 fs.mkdirSync(vendor, { recursive: true });
 for (const f of ['rive.js', 'rive.wasm']) fs.copyFileSync(path.join(ROOT, 'node_modules/@rive-app/canvas', f), path.join(vendor, f));
+// Bundle potrace for the browser (the mascot maker traces uploads client-side).
+// jimp (its image loader) is swapped for a stub: pixels are passed in directly.
+const esbuild = await import('esbuild');
+await esbuild.build({
+  entryPoints: [path.join(ROOT, 'node_modules/potrace/lib/Potrace.js')], bundle: true, format: 'esm', platform: 'browser',
+  outfile: path.join(vendor, 'potrace.js'), alias: { jimp: path.join(ROOT, 'tools/shims/jimp.cjs') }, minify: true, logLevel: 'silent',
+  footer: { js: '' },
+});
 
 const out = path.join(ROOT, 'dist');
 fs.mkdirSync(out, { recursive: true });

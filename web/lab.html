@@ -22,7 +22,8 @@
 //   lab.html?cells=idle:happy,thinking:neutral:glasses:head&cols=4&t=1.2
 // Each cell is pose[:mood][:glasses][:nohoodie][:head][:outline][:<trigger>!]
 import { mountRive, inputsOf } from './lib/stage.js';
-import { POSES, MOODS } from '../src/character/index.js';
+import { POSES as QEE_POSES, MOODS } from '../src/character/index.js';
+const POSES = new URLSearchParams(location.search).get('poses')?.split('|') || QEE_POSES;
 
 const q = new URLSearchParams(location.search);
 const cells = (q.get('cells') || POSES.join(',')).split(',');
@@ -39,13 +40,15 @@ window.labReady = Promise.all(cells.map(async (spec) => {
   wrap.append(canvas);
   fig.append(wrap, Object.assign(document.createElement('figcaption'), { textContent: spec }));
   grid.append(fig);
-  const r = await mountRive(canvas, `../dist/qee.riv?${Date.now()}`, { stateMachine: 'Qee' });
-  const i = inputsOf(r);
+  const r = await mountRive(canvas, `${q.get('src') || '../dist/qee.riv'}?${Date.now()}`, { stateMachine: q.get('sm') || 'Qee' });
+  const i = inputsOf(r, q.get('sm') || 'Qee');
   i.pose.value = Math.max(0, POSES.indexOf(pose));
   const mood = flags.find((f) => MOODS.includes(f));
   if (mood) i.mood.value = MOODS.indexOf(mood);
-  if (flags.includes('glasses')) i.glasses.value = true;
+  if (flags.includes('glasses') && i.glasses) i.glasses.value = true;
   if (flags.includes('nohoodie')) i.hoodie.value = false;
+  if (flags.includes('nooutfit') && i.outfit) i.outfit.value = false;
+  if (flags.includes('noglasses') && i.glasses) i.glasses.value = false;
   if (head) i.headOnly.value = true;
   if (flags.includes('outline')) i.outline.value = true;
   for (const f of flags) if (f.endsWith('!')) i[f.slice(0, -1)]?.fire();
