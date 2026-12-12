@@ -158,7 +158,7 @@ function readFace(cell, bg, pal, keys, C, report) {
     const white = classMask(isWhite);
     const { comps: wc } = components(white, W, H, 4);
     let whiteN = 0, scleraKey = null, scleraRgb = null;
-    for (const w of wc) if (w.cx > exp[0] && w.cx < exp[2] && w.cy > exp[1] && w.cy < exp[3] && w.n < headArea * 0.12) {
+    for (const w of wc) if (w.cx > exp[0] && w.cx < exp[2] && w.cy > exp[1] && w.cy < exp[3] && w.n < headArea * 0.3) {
       box = [Math.min(box[0], w.x0), Math.min(box[1], w.y0), Math.max(box[2], w.x1 + 1), Math.max(box[3], w.y1 + 1)];
       whiteN += w.n;
     }
@@ -188,10 +188,23 @@ function readFace(cell, bg, pal, keys, C, report) {
       const k = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
       if (k) { scleraKey = keys[k - 1]; scleraRgb = pal[k - 1].rgb; }
     }
-    const em = ellipseMask(W, H, box, 1.14);
+    // coloured rim around the eye white (a fur ring): same colour all round, just outside the white
+    let rim = null;
+    if (hasSclera) {
+      const at = (q, a) => { const x = Math.round(ecx + Math.cos(a) * rx * q), y = Math.round(ecy + Math.sin(a) * ry * q); return x >= 0 && y >= 0 && x < W && y < H ? L[y * W + x] : 0; };
+      const cnt = {}; for (let i = 0; i < 24; i++) { const k = at(1.08, (i / 24) * Math.PI * 2); if (k) cnt[k] = (cnt[k] || 0) + 1; }
+      const rk = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      if (rk && cnt[rk] >= 14 && !isWhite(rk - 1)) {
+        const th = [];
+        for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; if (at(1.08, a) !== rk) continue; let q = 1.08; while (q < 1.8 && at(q + 0.02, a) === rk) q += 0.02; th.push((q - 1) * Math.min(rx, ry)); }
+        th.sort((a, b) => a - b); const t = th[th.length >> 1];
+        if (t >= 2 && t < Math.min(rx, ry) * 0.45) rim = { key: keys[rk - 1], width: t };
+      }
+    }
+    const em = ellipseMask(W, H, box, rim ? Math.max(1.14, 1 + (rim.width + 3) / Math.min(rx, ry)) : 1.14);
     erase.push(em);
     face.eyes.push({
-      box, pupil, hasSclera, scleraKey, ring: hasSclera && ringTot > 0 && ringN / ringTot > 0.3, ringWidth: r,
+      box, pupil, hasSclera, scleraKey, rim, ring: hasSclera && ringTot > 0 && ringN / ringTot > 0.3, ringWidth: r,
       pupilKey: keys[L[Math.round(c.cy) * W + Math.round(c.cx)] - 1] || keys[pal.findIndex((_, k) => isDark(k))], glints,
       lidKey: keys[surroundClass(L, em, W, H, pal.length) - 1],
     });
@@ -304,6 +317,9 @@ function measureArm(cell, bg, pal, keys) {
   let cuff = null;
   for (let t = 0.97; t > 0.12; t -= 0.01) { if (colourAt(t) === sleeve) { cuff = t + 0.01; break; } }
   const hand = cuff && cuff < 0.95 ? colourAt(Math.min(0.97, cuff + 0.06)) : sleeve;
+  // a fist in a third colour at the very end of the arm
+  let fist = null; const fistK = colourAt(0.94);
+  if (hand !== sleeve && fistK && fistK !== hand && fistK !== sleeve) for (let t = cuff + 0.06; t < 0.95; t += 0.01) if (colourAt(t) === fistK) { fist = t; break; }
   // tip outline: how far the shape reaches along the arm at each offset across it
   const tipFrom = 0.78, s0 = samples.reduce((a, b) => (Math.abs(b.t - tipFrom) < Math.abs(a.t - tipFrom) ? b : a));
   const tip = [];
@@ -317,7 +333,7 @@ function measureArm(cell, bg, pal, keys) {
     arm: {
       top: map(top), bottom: map(bot), len: len / U, dir, nrm, samples, tip, tipFrom,
       cuff: hand !== sleeve ? cuff : null,
-      sleeveKey: keys[sleeve - 1], handKey: keys[hand - 1],
+      sleeveKey: keys[sleeve - 1], handKey: keys[hand - 1], fist, fistKey: fist ? keys[fistK - 1] : null,
     },
   };
 }

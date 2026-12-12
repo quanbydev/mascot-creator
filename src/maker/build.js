@@ -32,7 +32,7 @@ const WING_BONES = (s) => [`upperWing${s}`, `upperWingB${s}`, `foreWing${s}`, `f
 // Qee's torso box in Qee's assembled space: the animation library's hand targets are relative to it
 const QEE_TORSO = [427.2, 551.8, 772.8, 843.4];
 
-export function buildMascot(an, { name = 'Mascot' } = {}) {
+export function buildMascot(an, { name = 'Mascot', autoBlush = true } = {}) {
   const P = an.parts, col = Object.fromEntries(an.colors.map((c) => [c.key, c.hex]));
   // ---- scale: frame px -> assembled space -----------------------------------
   const boxes = ['head', 'earL', 'earR', 'hat', 'body', 'footL', 'footR', 'outfit'].filter((k) => P[k]).map((k) => P[k].bbox || P[k].face?.headBox);
@@ -165,12 +165,14 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
     const ring = [...A, ...tip, ...B.reverse()];
     worldArt(`wing${s}Shape`, `wing${s}`, closedSmooth(ring.map((q) => q.p)), { fill: a.sleeveKey, skin: bones, skinFalloff: 4 });
     silhouettes.push(`wing${s}Shape`);
-    if (a.cuff && a.handKey !== a.sleeveKey) {
-      const c = a.cuff * a.len, seg = ring.filter((q) => q.al >= c);
-      const sm = a.samples.reduce((p, q) => (Math.abs(q.t - a.cuff) < Math.abs(p.t - a.cuff) ? q : p));
+    const endCap = (id, from, key) => {
+      const c = from * a.len, seg = ring.filter((q) => q.al >= c);
+      const sm = a.samples.reduce((p, q) => (Math.abs(q.t - from) < Math.abs(p.t - from) ? q : p));
       const edge = []; for (let k = 1; k < 6; k++) { const f = k / 6, off = sm.lo + (sm.hi - sm.lo) * f; edge.push(Pt(c - (a.len * 0.03) * Math.sin(Math.PI * f), off)); }
-      worldArt(`hand${s}Shape`, `wing${s}`, closedSmooth([...seg.map((q) => q.p), ...edge]), { fill: a.handKey, skin: bones, skinFalloff: 4 });
-    }
+      worldArt(id, `wing${s}`, closedSmooth([...seg.map((q) => q.p), ...edge]), { fill: key, skin: bones, skinFalloff: 4 });
+    };
+    if (a.cuff && a.handKey !== a.sleeveKey) endCap(`hand${s}Shape`, a.cuff, a.handKey);
+    if (a.fist && a.fistKey) endCap(`fist${s}Shape`, a.fist, a.fistKey);
   }
   // ears behind the head
   for (const s of ['L', 'R']) if (P[`ear${s}`]) silhouettes.push(partArt(`tuft${s}`, `tuft${s}`, P[`ear${s}`], { skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 })[0]);
@@ -198,14 +200,16 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
     const pb = e.pupil ? e.pupil.map((v) => v * K) : [ec[0] - rx * 0.8, ec[1] - ry * 0.85, ec[0] + rx * 0.8, ec[1] + ry * 0.85];
     const pc = [(pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2];
     node(`pupil${s}`, `eyeOpen${s}`, ...pc);
-    rel(`lid${s}`, `eye${s}`, 0, -ry - 6, { scaleY: 0 });
-    rel(`blink${s}`, `eye${s}`, 0, -ry - 6, { scaleY: 0 });
+    const rimK = e.rim ? e.rim.width * K : 0;
+    rel(`lid${s}`, `eye${s}`, 0, -ry - 6 - rimK, { scaleY: 0 });
+    rel(`blink${s}`, `eye${s}`, 0, -ry - 6 - rimK, { scaleY: 0 });
     const dark = e.pupilKey || 'eyeDark';
+    if (e.rim) art(`eyeRim${s}`, `eyeOpen${s}`, { ellipse: { w: (rx + rimK) * 2, h: (ry + rimK) * 2 }, fill: e.rim.key });
     if (e.hasSclera) art(`eyeWhite${s}`, `eyeOpen${s}`, { ellipse: { w: rx * 2, h: ry * 2 }, fill: e.scleraKey || 'glint', ...(e.ring ? { stroke: { color: dark, width: Math.max(2.5, e.ringWidth * K * 1.1) } } : {}) });
     art(`eyeBall${s}`, `pupil${s}`, { ellipse: { w: pb[2] - pb[0], h: pb[3] - pb[1] }, fill: dark });
     const gl = e.glints.length ? e.glints : [{ x: (pb[0] + (pb[2] - pb[0]) * 0.65) / K, y: (pb[1] + (pb[3] - pb[1]) * 0.3) / K, r: ((pb[2] - pb[0]) * 0.14) / K }, { x: (pb[0] + (pb[2] - pb[0]) * 0.32) / K, y: (pb[1] + (pb[3] - pb[1]) * 0.72) / K, r: ((pb[2] - pb[0]) * 0.06) / K }];
     gl.forEach((g, k) => art(`glint${k}${s}`, `pupil${s}`, { ellipse: { w: g.r * 2 * K, h: g.r * 2 * K, cx: g.x * K - pc[0], cy: g.y * K - pc[1] }, fill: 'glint' }));
-    const lw = rx + 8, lh = ry + 6;
+    const lw = rx + 8 + rimK, lh = ry + 6 + rimK * 2;
     const LID = `M${-lw} -6L${lw} -6L${lw} ${lh * 0.9}C${lw * 0.5} ${lh * 1.32} ${-lw * 0.5} ${lh * 1.32} ${-lw} ${lh * 0.9}Z`;
     art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: e.lidKey || P.head.base });
     art(`lidEdge${s}`, `lid${s}`, { d: `M${-rx * 0.82} ${lh * 1.02}C${-rx * 0.45} ${lh * 1.32} ${rx * 0.45} ${lh * 1.32} ${rx * 0.82} ${lh * 1.02}`, stroke: { color: dark, width: Math.max(3, rx * 0.1), transformAffectsStroke: false }, opacity: 0 });
@@ -238,7 +242,7 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
     const ew = (e.box[2] - e.box[0]);
     const pos = ch ? F([ch.x, ch.y]) : F([(e.box[0] + e.box[2]) / 2 + (s === 'L' ? -1 : 1) * ew * 0.55, e.box[3] + ew * 0.2]);
     node(`cheek${s}`, 'face', ...pos, { opacity: 0 });
-    art(`cheek${s}Shape`, `cheek${s}`, { ellipse: { w: (ch ? ch.w : ew * 0.55) * K, h: (ch ? ch.h : ew * 0.3) * K }, fill: ch ? ch.key : 'blush' });
+    art(`cheek${s}Shape`, `cheek${s}`, { ellipse: { w: ch ? ch.w * K : autoBlush ? ew * 0.55 * K : 0.01, h: ch ? ch.h * K : autoBlush ? ew * 0.3 * K : 0.01 }, fill: ch ? ch.key : 'blush' });
   }
   // mouths, sized to the mouth on the upload
   const mb = face.mouth ? face.mouth.box : (() => { const e = eyeSpec[0], ew = e.box[2] - e.box[0], y = Math.max(...eyeSpec.map((q) => q.box[3])) + ew * 0.45; return [face.eyeMid - ew * 0.25, y, face.eyeMid + ew * 0.25, y + ew * 0.2]; })();
@@ -265,7 +269,9 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
   // effect colours come from the mascot's own palette: the boldest colour is the accent
   // ("?", sparkles), the body colour tints the shadow and the dark-background rim
   const scored = an.colors.map((c) => { const [h, sat, l] = hsl(...c.rgb); return { c, h, sat, l, score: sat * (1 - Math.abs(l - 0.45) * 1.6) }; }).sort((a, b) => b.score - a.score);
-  const acc = scored[0] || { h: 270, sat: 0.8, l: 0.55 };
+  // gear colour first (hat, then outfit), otherwise the boldest colour on the sheet
+  const gearKey = [P.hat, P.outfit].filter(Boolean).map((g) => g.base)[0];
+  const acc = scored.find((q) => q.c.key === gearKey && q.sat > 0.25) || scored[0] || { h: 270, sat: 0.8, l: 0.55 };
   const [bh, bs] = hsl(...hexRgb(col[P.body.base] || col[P.head.base]));
   pal.accent = hex(fromHsl(acc.h, Math.max(0.55, acc.sat), Math.min(0.5, Math.max(0.38, acc.l))));
   pal.sparkle = hex(fromHsl(acc.h + 8, Math.max(0.55, acc.sat), 0.62));

@@ -66,7 +66,7 @@ async function start(file, own = false) {
     if (an.report.errors.length) { progress(an.report.errors[0] + ' See the format rules.', 'bad'); return; }
     progress('Rigging and animating…');
     await new Promise((ok) => setTimeout(ok, 30));
-    model = buildMascot(an, { name: smName });
+    model = buildMascot(an, { name: smName, autoBlush: document.body.dataset.blush !== 'off' });
     const bytes = compileModel(model);
     await show(bytes);
     progress(`Built in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${(bytes.length / 1024).toFixed(0)} KB`, 'good');

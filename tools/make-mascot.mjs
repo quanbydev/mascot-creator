@@ -21,7 +21,7 @@ console.log('');
 for (const e of an.report.errors) console.log('ERROR  ', e);
 for (const w of an.report.warnings) console.log('warning', w);
 if (an.report.errors.length) process.exit(1);
-const model = buildMascot(an, { name });
+const model = buildMascot(an, { name, autoBlush: !process.argv.includes('--no-blush') });
 const riv = compileModel(model);
 fs.mkdirSync(outDir, { recursive: true });
 const base = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
