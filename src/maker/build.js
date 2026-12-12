@@ -262,7 +262,17 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
   if (P.glasses) partArt('glasses', 'glasses', P.glasses);
 
   // effects
-  pal.accent = '#8a3ffc'; pal.sparkle = '#f39c34'; pal.sweat = '#6cc4ff'; pal.zzz = '#8d97bd'; pal.heart = '#ef4f6a'; pal.shadow = '#2a1a4a22'; pal.outline = '#ede4fb';
+  // effect colours come from the mascot's own palette: the boldest colour is the accent
+  // ("?", sparkles), the body colour tints the shadow and the dark-background rim
+  const scored = an.colors.map((c) => { const [h, sat, l] = hsl(...c.rgb); return { c, h, sat, l, score: sat * (1 - Math.abs(l - 0.45) * 1.6) }; }).sort((a, b) => b.score - a.score);
+  const acc = scored[0] || { h: 270, sat: 0.8, l: 0.55 };
+  const [bh, bs] = hsl(...hexRgb(col[P.body.base] || col[P.head.base]));
+  pal.accent = hex(fromHsl(acc.h, Math.max(0.55, acc.sat), Math.min(0.5, Math.max(0.38, acc.l))));
+  pal.sparkle = hex(fromHsl(acc.h + 8, Math.max(0.55, acc.sat), 0.62));
+  pal.zzz = hex(fromHsl(acc.h, 0.25, 0.62));
+  pal.shadow = hex(fromHsl(bh, Math.min(0.5, bs), 0.14)) + '22';
+  pal.outline = hex(fromHsl(bh, Math.min(0.6, bs), 0.93));
+  pal.sweat = '#6cc4ff'; pal.heart = '#ef4f6a';
   art('questionHook', 'question', { d: 'M-18 -20C-18 -46 18 -46 18 -20C18 -2 0 0 0 16', stroke: { color: 'accent', width: 12 } });
   art('questionDot', 'question', { ellipse: { w: 14, h: 14, cy: 38 }, fill: 'accent' });
   const drop = 'M0 -15C5 -7 9 -1 9 4C9 9 5 13 0 13C-5 13 -9 9 -9 4C-9 -1 -5 -7 0 -15Z';
@@ -296,8 +306,10 @@ export function buildMascot(an, { name = 'Mascot' } = {}) {
     look: { face: Math.max(6, (hbA[2] - hbA[0]) * 0.035), pupil: Math.max(3, maxEyeR * 0.14) },
   });
   const gear = { outfit: !!P.outfit, glasses: !!P.glasses, hat: !!P.hat };
-  const earTops = ['earL', 'earR', 'hat'].filter((k) => P[k]).map((k) => P[k].bbox[1] * K);
-  return assemble({ name, nodes, shapes, pal, lib, gear, K, ROOT, hbA, pivot, colors: an.colors, bodyBase: P.body.base, earTops });
+  const extras = ['earL', 'earR', 'hat'].filter((k) => P[k]);
+  const earTops = extras.map((k) => P[k].bbox[1] * K);
+  const earSpan = extras.length ? [Math.min(...extras.map((k) => P[k].bbox[0] * K)), Math.max(...extras.map((k) => P[k].bbox[2] * K))] : null;
+  return assemble({ name, nodes, shapes, pal, lib, gear, K, ROOT, hbA, pivot, colors: an.colors, bodyBase: P.body.base, earTops, earSpan });
 }
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
@@ -364,7 +376,7 @@ function followThrough(a) {
 const mesh = (names, input, duration) => names.flatMap((from) => names.map((to, j) => (from === to ? null : { from, to, duration, ease: 'easeInOut', conditions: [{ input, op: 'eq', value: j }] })).filter(Boolean));
 const held = (name, tracks) => ({ name, duration: 0.5, loop: 'loop', fps: 60, tracks });
 
-function assemble({ name, nodes, shapes, pal, lib, gear, ROOT, hbA, pivot, colors, bodyBase, earTops }) {
+function assemble({ name, nodes, shapes, pal, lib, gear, ROOT, hbA, pivot, colors, bodyBase, earTops, earSpan }) {
   const objects = new Map([...nodes, ...shapes].map((o) => [o.id, o]));
   const animations = [];
   const compile = (group, { pad = true, body = false } = {}) => {
@@ -398,7 +410,8 @@ function assemble({ name, nodes, shapes, pal, lib, gear, ROOT, hbA, pivot, color
   // head-only view
   const root = nodes.find((n) => n.id === 'root');
   const headTop = Math.min(hbA[1], ...earTops);
-  const headW = (hbA[2] - hbA[0]) * 1.3, headHt = hbA[3] - headTop;
+  // wide horns, ears or hat brims must fit in the avatar view too
+  const headW = Math.max((hbA[2] - hbA[0]) * 1.3, earSpan ? (Math.max(hbA[2], earSpan[1]) - Math.min(hbA[0], earSpan[0])) * 1.1 : 0), headHt = hbA[3] - headTop;
   const scale = Math.min(2.2, 820 / Math.max(headW, headHt * 1.1));
   const centre = (headTop + hbA[3]) / 2, rise = ROOT[1] - centre, dy = +(ARTBOARD.height / 2 - ARTBOARD.rootY + rise * scale).toFixed(2);
   const BELOW = ['tail', 'wingL', 'wingR', 'footL', 'footR', 'bodyArt', 'shadow'].filter((id) => objects.has(id));

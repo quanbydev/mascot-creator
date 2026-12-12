@@ -96,7 +96,7 @@ Open **Create** (`/web/create.html`), upload one image in the **mascot upload fo
 <p align="center"><img src="web/format/guide.png" alt="The upload format: a 5 x 3 grid of parts, shown with Qee" width="760" /></p>
 
 - Template: [`web/format/template.svg`](web/format/template.svg) (draw on it, hide the Guides layer, export PNG) or [`template.png`](web/format/template.png).
-- Example: [`web/format/example-qee.png`](web/format/example-qee.png), Qee in the format.
+- Examples in `web/format/`: Qee (owl), Resi (invoices.ph receipt), Miko (cat), Bruno (bear), Kalabaw (carabao), Bit (robot). Each one uses different optional cells.
 - Command line: `node tools/make-mascot.mjs my-sheet.png out/ --name Mochi` writes `mochi.riv`, the model JSON, an SVG and a report.
 
 Every generated mascot gets 15 poses, 10 moods, blinking, gaze, colour variants, jump/hi/poke reactions, an outline for dark backgrounds, head-only view, and a toggle for each piece of gear you drew (outfit, glasses, hat). Code: `src/maker/` (analyze, trace, build, animations).

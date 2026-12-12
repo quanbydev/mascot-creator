@@ -240,7 +240,7 @@ function readFace(cell, bg, pal, keys, C, report) {
       const reddish = (info[k].h < 40 || info[k].h > 320) && info[k].s > 0.3;
       if (!reddish) continue;
       const cm = compMask(c); let hit = false; for (let i = 0; i < W * H && !hit; i++) if (cm[i] && touch[i]) hit = true;
-      if (hit) { lipKey = lipKey || keys[k]; for (let i = 0; i < W * H; i++) if (cm[i]) m[i] = 1; box = [Math.min(box[0], c.x0), Math.min(box[1], c.y0), Math.max(box[2], c.x1 + 1), Math.max(box[3], c.y1 + 1)]; }
+      if (hit) { c.used = true; lipKey = lipKey || keys[k]; for (let i = 0; i < W * H; i++) if (cm[i]) m[i] = 1; box = [Math.min(box[0], c.x0), Math.min(box[1], c.y0), Math.max(box[2], c.x1 + 1), Math.max(box[3], c.y1 + 1)]; }
     }
     face.mouth = { box, open: (box[3] - box[1]) / (box[2] - box[0]) > 0.32, key: keys[classAt(mouthC)], lipKey };
     erase.push(dilate(m, W, H, 2));
@@ -249,7 +249,8 @@ function readFace(cell, bg, pal, keys, C, report) {
   for (const c of sc) {
     const k = classAt(c); if (k < 0 || !info[k]) continue;
     const pink = (info[k].h > 300 || info[k].h < 20) && info[k].s > 0.3 && info[k].l > 0.6;
-    if (!pink || inEyes(c) || c.cy < eyeTop) continue;
+    // not the tongue or lip (already part of the mouth), and off to the side of the face
+    if (!pink || c.used || inEyes(c) || c.cy < eyeTop || Math.abs(c.cx - eyeMid) < eyeW * 0.6) continue;
     face.cheeks.push({ x: c.cx + 0.5, y: c.cy + 0.5, w: c.x1 - c.x0 + 1, h: c.y1 - c.y0 + 1, key: keys[k] });
     erase.push(dilate(compMask(c), W, H, 2));
   }

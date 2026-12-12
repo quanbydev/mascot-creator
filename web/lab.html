@@ -49,6 +49,7 @@ window.labReady = Promise.all(cells.map(async (spec) => {
   if (flags.includes('nohoodie')) i.hoodie.value = false;
   if (flags.includes('nooutfit') && i.outfit) i.outfit.value = false;
   if (flags.includes('noglasses') && i.glasses) i.glasses.value = false;
+  if (flags.includes('nohat') && i.hat) i.hat.value = false;
   if (head) i.headOnly.value = true;
   if (flags.includes('outline')) i.outline.value = true;
   for (const f of flags) if (f.endsWith('!')) i[f.slice(0, -1)]?.fire();
