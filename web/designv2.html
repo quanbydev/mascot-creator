@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Design v2 · the tarsier, traced from the artwork</title>
+  <title>Design v2 · Tarsier</title>
   <link rel="stylesheet" href="./shared.css" />
   <link rel="stylesheet" href="./apple.css" />
   <style>
@@ -52,57 +52,123 @@
       .stage { height: 62vh; min-height: 360px; }
       .panel { max-height: none; }
     }
-      .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .stage .pose { transition: opacity 0.25s; }
   </style>
 </head>
-<body class="apple">
+<body class="apple" data-autoload="./format/example-tarsi.png" data-name="Tarsi" data-blush="off">
   <header class="topbar">
-    <a class="brand" href="./create.html"><b>Design v2</b><span>the tarsier · traced from the artwork</span></a>
+    <a class="brand" href="./create.html"><b>Design v2</b><span>the tarsier · artwork shapes, full controls</span></a>
     <nav class="nav"><a href="./">Viewer</a><a href="./editor.html">Editor</a><a href="./create.html">Create</a><a href="./designv2.html" aria-current="page">DesignV2</a></nav>
     <div class="spacer"></div>
-    <a class="btn sm" id="dlSvg" download>Download SVG</a>
+    <a class="btn sm hidden" id="dlRiv" download>Download .riv</a>
   </header>
 
   <main class="layout">
     <section class="stage" id="stage" data-bg="paper">
-      <svg id="art" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The tarsier mascot"></svg>
+      <canvas id="canvas" aria-label="Your mascot preview"></canvas>
+      <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+      <label class="drop" id="drop">
+        <b>Drop your parts sheet here</b>
+        <span>or click to choose a PNG or JPG in the mascot format (5 × 3 cells)</span>
+        <img src="./format/guide.png" alt="The upload format: 15 cells, each part in its own cell" />
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+      </label>
       <div class="hud">
-        <span class="pill readout" id="readout">loading…</span>
+        <span class="pill readout" id="readout">no mascot yet</span>
         <div class="spacer"></div>
         <div class="swatches" role="group" aria-label="Background">
           <button class="swatch" data-bg="paper" style="background:#f5f5f7" aria-pressed="true" title="Light"></button>
           <button class="swatch" data-bg="white" style="background:#ffffff" title="White"></button>
+          <button class="swatch" data-bg="dark" style="background:#1c1c1e" title="Dark"></button>
         </div>
       </div>
     </section>
+
     <aside class="panel card">
       <div class="section">
-        <h3>Pose <small>each one traced from its own drawing</small></h3>
-        <div class="chips" id="poses"></div>
-        <div class="group-label" style="margin-top:10px">Reactions</div>
-        <div class="triggers">
-          <button class="btn" id="hop">Hop</button>
-          <button class="btn" id="blink">Blink</button>
-          <button class="btn" id="wiggle">Tail wag</button>
-        </div>
-        <div class="group-label" style="margin-top:10px">Live motion</div>
-        <label class="toggle"><span>Eyes follow cursor</span><input type="checkbox" id="follow" checked /></label>
-        <label class="toggle"><span>Breathing, head sway, tail sway</span><input type="checkbox" id="idle" checked /></label>
-        <label class="toggle"><span>Show the separate layers</span><input type="checkbox" id="explode" /></label>
+        <h3>Design v2 <small>your artwork, fully customizable</small></h3>
+        <ul class="rules">
+          <li><b>The shapes are traced from the artwork</b>: head, cap, ears and eyes from the front-view figure; shirt, arm, legs, feet and tail from the standing figure.</li>
+          <li><b>Hidden areas are completed</b> (head under the cap, ears behind the head, body under the shirt), so parts can move and gear can come off.</li>
+          <li><b>Kabi-style controls</b>: poses, moods, colours, cap and shirt toggles, head-only view, eyes that follow the cursor, one state machine, .riv download.</li>
+        </ul>
+        <p class="progress" style="margin-top:8px"><a href="./format/example-tarsi.png" download>Download the parts sheet</a> · <a href="./poses.html">See the three original poses, traced</a></p>
       </div>
       <div class="section">
-        <h3>How this is built</h3>
-        <ul class="rules">
-          <li>Every shape is <b>traced from the artwork</b>, not redrawn, so curves, proportions and colours are the artwork's own.</li>
-          <li>Each flat colour area is <b>its own vector layer</b> (cap, brim, logo, ears, eye whites, pupils, mouth, shirt, sleeves, hands, feet, tail).</li>
-          <li>Layers are grouped into <b>head, body, tail and eyes</b>; the groups move, the shapes never change.</li>
-          <li>Each pose is its own drawing; the page fades between them.</li>
-        </ul>
-        <p class="progress" id="count" style="margin-top:8px"></p>
+        <h3>Try your own <small>upload a sheet drawn in this style</small></h3>
+        <div class="row">
+          <input type="text" id="name" placeholder="Mascot name" value="" maxlength="24" />
+          <button class="btn" id="pick">Choose image</button>
+        </div>
+        <label class="consent"><input type="checkbox" id="consent" /> <span>I own this character or have the rights to use it. (Please don't upload famous characters you don't own.)</span></label>
+        <p class="progress" id="progress"></p>
+        <div class="row" style="margin-top:6px">
+          <a class="btn sm" href="./format/template.svg" download>Template (SVG)</a>
+          <a class="btn sm" href="./format/template.png" download>Template (PNG)</a>
+        </div>
+        <div class="group-label" style="margin-top:8px">Example uploads (download one, then upload it)</div>
+        <div class="row" style="margin-top:4px">
+          <a class="btn sm" href="./format/example-qee.png" download>Qee · owl</a>
+          <a class="btn sm" href="./format/example-resi.png" download>Resi · receipt</a>
+          <a class="btn sm" href="./format/example-miko.png" download>Miko · cat</a>
+          <a class="btn sm" href="./format/example-bruno.png" download>Bruno · bear</a>
+          <a class="btn sm" href="./format/example-kalabaw.png" download>Kalabaw · carabao</a>
+          <a class="btn sm" href="./format/example-bit.png" download>Bit · robot</a>
+        </div>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px">Format rules</summary>
+          <ul class="rules">
+            <li>One PNG or JPG, <b>5 : 3</b> (e.g. 3000 × 1800), pure white background. 600 px cells or larger.</li>
+            <li>Make it anywhere (AI image tools, Figma, Illustrator); only the format matters.</li>
+            <li><b>Flat colours only</b>: no gradients, shading, outlines, shadows or texture.</li>
+            <li>One part per cell, not touching the cell edges.</li>
+            <li><b>Same frame in every cell</b>: put each part exactly where it sits on the finished character, so stacking the cells rebuilds it. Feet stand on the ground line. (The held item is just centred.)</li>
+            <li>Front view. <b>Head</b>: full face, eyes open, neutral or small smile; the eyes, brows, mouth and blush are found automatically and replaced with animated ones.</li>
+            <li><b>Arms</b> hang straight down, shoulder at the top, hand at the bottom (a different hand colour is kept).</li>
+            <li>Optional cells: ears, hat, glasses, outfit (worn over the bare body; becomes a toggle), held item, tail.</li>
+          </ul>
+        </details>
+        <div class="report" id="report"></div>
+        <div class="slots" id="slots"></div>
+      </div>
+
+      <div class="section hidden" id="controls">
+        <h3>2 · Try it <small id="smname"></small></h3>
+        <div class="group-label">Pose</div>
+        <div class="chips" id="poses"></div>
+        <div class="group-label" style="margin-top:10px">Mood</div>
+        <div class="chips" id="moods"></div>
+        <div class="group-label" style="margin-top:10px">Colour</div>
+        <div class="colors chips" id="colors"></div>
+        <div class="group-label" style="margin-top:10px">Reactions</div>
+        <div class="triggers">
+          <button class="btn" data-trigger="jump">Jump</button>
+          <button class="btn" data-trigger="hi">Say hi</button>
+          <button class="btn" data-trigger="poke">Poke</button>
+        </div>
+        <div class="group-label" style="margin-top:10px">Gear &amp; view</div>
+        <div id="toggles"></div>
+        <label class="toggle"><span>Eyes follow cursor</span><input type="checkbox" id="follow" checked /></label>
+      </div>
+
+      <div class="section hidden" id="downloads">
+        <h3>3 · Download</h3>
+        <div class="row">
+          <a class="btn primary" id="dlRiv2" download>Download .riv</a>
+          <a class="btn" id="dlJson" download>Model JSON</a>
+          <a class="btn" id="dlSvg" download>SVG</a>
+        </div>
+        <p class="progress" style="margin-top:8px">Use the .riv with any Rive runtime (web, iOS, Android, Flutter, React). State machine inputs:</p>
+        <table class="kv" id="inputs"></table>
       </div>
     </aside>
   </main>
-  <script type="module" src="./designv2.js"></script>
+
+  <script src="./vendor/rive.js"></script>
+  <script type="module" src="./create.js"></script>
+  <script>
+    // If the page's code failed to load (old browser, blocked script), say so instead of doing nothing.
+    setTimeout(() => { if (!window.__makerReady) { const s = document.getElementById('status'); s.hidden = false; s.className = 'status bad';
+      s.textContent = 'The maker could not start in this browser. Try a current Chrome, Edge, Safari or Firefox, and reload.'; } }, 4000);
+  </script>
 </body>
 </html>

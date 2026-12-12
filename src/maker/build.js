@@ -191,11 +191,18 @@ export function buildMascot(an, { name = 'Mascot', autoBlush = true } = {}) {
   pal.eyeDark = '#121214'; pal.glint = '#ffffff'; pal.blush = '#f7a8c4'; pal.tongue = '#ef8f7a';
   const mouthKey = face.mouth?.key || 'eyeDark';
   let maxEyeR = 0;
+  // eyelids take the face colour, never the eye rim's
+  const lidOk = eyeSpec.map((e) => (e.lidKey && e.lidKey !== e.rim?.key ? e.lidKey : null));
+  const lidFor = () => (lidOk[0] && lidOk[0] === lidOk[1] ? lidOk[0] : P.head.base);
   eyeSpec.forEach((e, i) => {
     const s = i === 0 ? 'L' : 'R';
     const ec = F([(e.box[0] + e.box[2]) / 2, (e.box[1] + e.box[3]) / 2]), rx = ((e.box[2] - e.box[0]) / 2) * K, ry = ((e.box[3] - e.box[1]) / 2) * K;
     maxEyeR = Math.max(maxEyeR, rx);
     node(`eye${s}`, 'face', ...ec);
+    if (e.rim) { // the patch left where the eye was lifted off the head: one even face colour under both eyes
+      const rxp = (e.box[2] - e.box[0]) / 2, ryp = (e.box[3] - e.box[1]) / 2, sc = Math.max(1.14, 1 + (e.rim.width + 3) / Math.min(rxp, ryp)) * 1.03;
+      art(`eyeSocket${s}`, `eye${s}`, { ellipse: { w: rx * 2 * sc, h: ry * 2 * sc }, fill: lidFor(i) });
+    }
     rel(`eyeOpen${s}`, `eye${s}`, 0, 0);
     const pb = e.pupil ? e.pupil.map((v) => v * K) : [ec[0] - rx * 0.8, ec[1] - ry * 0.85, ec[0] + rx * 0.8, ec[1] + ry * 0.85];
     const pc = [(pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2];
@@ -211,9 +218,9 @@ export function buildMascot(an, { name = 'Mascot', autoBlush = true } = {}) {
     gl.forEach((g, k) => art(`glint${k}${s}`, `pupil${s}`, { ellipse: { w: g.r * 2 * K, h: g.r * 2 * K, cx: g.x * K - pc[0], cy: g.y * K - pc[1] }, fill: 'glint' }));
     const lw = rx + 8 + rimK, lh = ry + 6 + rimK * 2;
     const LID = `M${-lw} -6L${lw} -6L${lw} ${lh * 0.9}C${lw * 0.5} ${lh * 1.32} ${-lw * 0.5} ${lh * 1.32} ${-lw} ${lh * 0.9}Z`;
-    art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: e.lidKey || P.head.base });
+    art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: lidFor(i) });
     art(`lidEdge${s}`, `lid${s}`, { d: `M${-rx * 0.82} ${lh * 1.02}C${-rx * 0.45} ${lh * 1.32} ${rx * 0.45} ${lh * 1.32} ${rx * 0.82} ${lh * 1.02}`, stroke: { color: dark, width: Math.max(3, rx * 0.1), transformAffectsStroke: false }, opacity: 0 });
-    art(`blink${s}Shape`, `blink${s}`, { d: LID, fill: e.lidKey || P.head.base });
+    art(`blink${s}Shape`, `blink${s}`, { d: LID, fill: lidFor(i) });
     const aw = rx * 0.78, sw = Math.max(4, rx * 0.2);
     art(`eyeHappy${s}`, `eye${s}`, { d: `M${-aw} ${aw * 0.35}C${-aw * 0.55} ${-aw * 0.6} ${aw * 0.55} ${-aw * 0.6} ${aw} ${aw * 0.35}`, stroke: { color: dark, width: sw }, opacity: 0 });
     art(`eyeClosed${s}`, `eye${s}`, { d: `M${-aw} ${-aw * 0.05}C${-aw * 0.55} ${aw * 0.62} ${aw * 0.55} ${aw * 0.62} ${aw} ${-aw * 0.05}`, stroke: { color: dark, width: sw }, opacity: 0 });

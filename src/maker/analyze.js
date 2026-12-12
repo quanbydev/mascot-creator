@@ -202,12 +202,29 @@ function readFace(cell, bg, pal, keys, C, report) {
       }
     }
     const em = ellipseMask(W, H, box, rim ? Math.max(1.14, 1 + (rim.width + 3) / Math.min(rx, ry)) : 1.14);
+    if (rim) em.rimmed = true;
     erase.push(em);
     face.eyes.push({
       box, pupil, hasSclera, scleraKey, rim, ring: hasSclera && ringTot > 0 && ringN / ringTot > 0.3, ringWidth: r,
       pupilKey: keys[L[Math.round(c.cy) * W + Math.round(c.cx)] - 1] || keys[pal.findIndex((_, k) => isDark(k))], glints,
       lidKey: keys[surroundClass(L, em, W, H, pal.length) - 1],
     });
+  }
+  // eyes with a fur rim are painted out in the face colour found between the two eyes, so both sides match
+  if (face.eyes.length === 2) {
+    const [a, b] = face.eyes, mx = Math.round((a.box[0] + a.box[2] + b.box[0] + b.box[2]) / 4), my = Math.round((a.box[1] + a.box[3] + b.box[1] + b.box[3]) / 4);
+    // a rim found on one eye only (the other is partly hidden or uneven) is shared, and both use the thinner width
+    if (a.rim || b.rim) {
+      const w = Math.min(a.rim ? a.rim.width : Infinity, b.rim ? b.rim.width : Infinity), key = (a.rim || b.rim).key;
+      [a, b].forEach((e, i) => {
+        e.rim = { key, width: w };
+        const r = Math.min(e.box[2] - e.box[0], e.box[3] - e.box[1]) / 2;
+        erase[i] = ellipseMask(W, H, e.box, Math.max(1.14, 1 + (w + 3) / r)); erase[i].rimmed = true;
+      });
+    }
+    const fk = L[my * W + mx];
+    if (fk) for (const m of erase) if (m.rimmed) m.forceK = fk;
+    if (fk) for (const e of face.eyes) if (e.rim) e.lidKey = keys[fk - 1];
   }
   const eyeTop = face.eyes.length ? Math.min(...face.eyes.map((e) => e.box[1])) : hb[1] + (hb[3] - hb[1]) * 0.4;
   const eyeBot = face.eyes.length ? Math.max(...face.eyes.map((e) => e.box[3])) : hb[1] + (hb[3] - hb[1]) * 0.6;
@@ -289,7 +306,7 @@ function surroundClass(L, m, W, H, nClasses) {
   return best;
 }
 function paintOut(cell, L, m, W, H, pal) {
-  const k = surroundClass(L, m, W, H, pal.length), [r, g, b] = pal[k - 1].rgb;
+  const k = m.forceK || surroundClass(L, m, W, H, pal.length), [r, g, b] = pal[k - 1].rgb;
   for (let i = 0; i < W * H; i++) if (m[i] && L[i]) { cell.data[i * 4] = r; cell.data[i * 4 + 1] = g; cell.data[i * 4 + 2] = b; L[i] = k; }
 }
 
