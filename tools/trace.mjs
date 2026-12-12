@@ -107,7 +107,13 @@ function traceMask(mask) {
       if (err) return rej(err);
       const tag = t.getPathTag();
       // back to design px
-      res(/ d="([^"]+)"/.exec(tag)[1].trim().replace(/-?\d+(\.\d+)?/g, (n) => String(+(n / S).toFixed(3))));
+      const d = / d="([^"]+)"/.exec(tag)[1].trim().replace(/-?\d+(\.\d+)?/g, (n) => String(+(n / S).toFixed(3)));
+      // drop specks: sub-paths smaller than 14 design px across (classification noise on soft edges)
+      res(d.split(/(?=M)/).filter((sub) => {
+        const n = sub.match(/-?\d+(\.\d+)?/g).map(Number);
+        const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
+        return Math.max(...xs) - Math.min(...xs) > 14 && Math.max(...ys) - Math.min(...ys) > 14;
+      }).join(''));
     });
   });
 }

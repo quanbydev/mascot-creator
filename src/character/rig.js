@@ -88,10 +88,10 @@ export const JOINTS = {
   face: R(170, 138), // eye line
   tuftL: [R(90, 62), R(62, 48), R(38, 35)],
   tuftR: [R(250, 62), R(278, 48), R(302, 35)],
-  shoulderL: [R(122, 244), R(77, 241)],
-  shoulderR: [R(218, 244), R(263, 241)],
-  wingL: R(75, 241), wingR: R(265, 241), // shoulders
-  wingTipL: R(58, 357), wingTipR: R(282, 357),
+  shoulderL: [R(124, 246), R(79, 243)],
+  shoulderR: [R(216, 246), R(261, 243)],
+  wingL: R(77, 243), wingR: R(263, 243), // shoulders (under the hood's edge)
+  wingTipL: R(57, 358), wingTipR: R(283, 358),
   footL: R(118, 372), footR: R(222, 372),
   chestProps: R(170, 305), // envelope / tablet / paper, held in front of the belly
 };
@@ -100,7 +100,7 @@ export const JOINTS = {
 export const WING = { elbow: 0.45, wrist: 0.76, hand: 0.86 };
 // Sleeve shape: full width along the arm (fraction of its length), the cuff
 // position, and the three feather lobes of the hand at the tip.
-export const SLEEVE = { widths: [[0, 70], [0.22, 88], [0.5, 88], [0.7, 78], [0.86, 70]], cuff: 0.72 };
+export const SLEEVE = { widths: [[0, 80], [0.22, 92], [0.48, 88], [0.68, 74], [0.8, 82]], cuff: 0.68, end: 0.8 };
 function wingJoints(side) {
   const S = JOINTS[`wing${side}`], T = JOINTS[`wingTip${side}`];
   const at = (f) => [+(S[0] + (T[0] - S[0]) * f).toFixed(2), +(S[1] + (T[1] - S[1]) * f).toFixed(2)];
@@ -209,14 +209,16 @@ function armArt(S, T) {
     for (let i = 1; i < W.length; i++) if (f <= W[i][0]) return W[i - 1][1] + ((W[i][1] - W[i - 1][1]) * (f - W[i - 1][0])) / (W[i][0] - W[i - 1][0]);
     return W[W.length - 1][1];
   };
-  const end = len * 0.87, steps = Math.round(end / 10);
+  const end = len * SLEEVE.end, steps = Math.round(end / 10);
   const sideA = [], sideB = [];
   for (let i = 0; i <= steps; i++) { const l = (end * i) / steps; sideA.push(P(l, width(l) / 2)); sideB.push(P(l, -width(l) / 2)); }
   const r = width(0) / 2;
   const cap = Array.from({ length: 7 }, (_, k) => { const a = Math.PI + (Math.PI * (k + 1)) / 8; return P(Math.sin(a) * r, Math.cos(a) * r); });
   // feather lobes: [across, along (px before the tip)]
   const h = width(end) / 2;
-  const lobes = [[h * 0.92, 17], [h * 0.7, 4], [h * 0.46, 7], [h * 0.36, 22], [h * 0.22, 4], [0, 0], [-h * 0.22, 4], [-h * 0.36, 22], [-h * 0.46, 7], [-h * 0.7, 4], [-h * 0.92, 17]]
+  // three rounded feather fingers: [across, along (px before the tip)]
+  const lobes = [[h * 1.02, 30], [h * 0.98, 14], [h * 0.8, 4], [h * 0.56, 6], [h * 0.42, 20], [h * 0.36, 32], [h * 0.3, 14], [h * 0.16, 2], [0, 0],
+    [-h * 0.16, 2], [-h * 0.3, 14], [-h * 0.36, 32], [-h * 0.42, 20], [-h * 0.56, 6], [-h * 0.8, 4], [-h * 0.98, 14], [-h * 1.02, 30]]
     .map(([off, back]) => P(len - back, off));
   const c = len * SLEEVE.cuff, cw = width(c) / 2;
   const cuff = `M${P(c, cw).map(r2)}C${P(c + 9, cw * 0.4).map(r2)} ${P(c + 9, -cw * 0.4).map(r2)} ${P(c, -cw).map(r2)}`;
@@ -347,9 +349,6 @@ export function buildRig() {
   tracedShape('torso', 'chest', 'torso', 'body', { stroke: LINE, ...SK });
   tracedShape('pocket', 'chest', 'pocket', 'shade', { stroke: THIN, ...SK });
   refArt('hemLine', 'hoodie', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: THIN, ...SK });
-  // Cream chest showing in the V of the hood, then the hood draped as a collar.
-  tracedShape('bibShape', 'hoodie', 'bib', 'face', { ...SK });
-  tracedShape('hoodShape', 'hoodie', 'hood', 'body', { stroke: LINE, ...SK });
   // Zip pull and drawstrings.
   refArt('zipper', 'hoodie', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
   refArt('zipperLine', 'hoodie', 'M170 286L170 302', { stroke: { color: 'line', width: 3 }, ...SK });
@@ -358,7 +357,7 @@ export function buildRig() {
   refArt('beadL', 'hoodie', 'M136 278L136 282', { stroke: { color: 'line', width: 8 }, ...SK });
   refArt('beadR', 'hoodie', 'M200 278L200 282', { stroke: { color: 'line', width: 8 }, ...SK });
   // Q logo on the chest.
-  node('logo', 'spine2', ...R(223, 268));
+  node('logo', 'spine2', ...R(217, 270));
   qLogo('logoQ', 'logo', 0, 0, 23, 'logo', 9);
   art('logoSwoosh', 'logo', { d: 'M-8 8C-6 -4 2 -10 10 -8', stroke: { color: 'logo', width: 5 } });
 
@@ -380,14 +379,17 @@ export function buildRig() {
   art('stampMarkRing', 'stampMark', { ellipse: { w: 62, h: 62 }, stroke: { color: 'brand', width: 5 } });
   qLogo('stampMarkQ', 'stampMark', -2, -2, 13, 'brand', 4.5);
 
-  // Arms: hoodie sleeves ending in feather hands, in front of the body and
-  // behind the head (raised arms tuck behind it). One procedural outline each.
+  // Arms: hoodie sleeves ending in feather hands, in front of the body, under
+  // the hood and behind the head. One procedural outline each.
   for (const s of ['L', 'R']) {
     const bones = [`shoulder${s}`, ...WING_BONES(s)];
     const { outline, cuff } = armArt(JOINTS[`wing${s}`], JOINTS[`wingTip${s}`]);
     worldArt(`wing${s}Shape`, `wing${s}`, outline, { fill: 'body', stroke: LINE, skin: bones, skinFalloff: 4 });
     worldArt(`cuff${s}`, `wing${s}`, cuff, { stroke: THIN, skin: bones, skinFalloff: 4 });
   }
+  // The hood drapes over the shoulders, so the sleeves come out from under it.
+  tracedShape('bibShape', 'hoodie', 'bib', 'face', { ...SK });
+  tracedShape('hoodShape', 'hoodie', 'hood', 'body', { stroke: LINE, ...SK });
   // Hand props, in front of the hands.
   art('stylusBody', 'stylus', { d: rr(11, 96, 5.5), fill: 'ink', rotation: -28, x: 14, y: 2 });
   art('stylusTip', 'stylus', { ellipse: { w: 9, h: 13 }, fill: 'paperLine', rotation: -28, x: 37, y: 45 });
