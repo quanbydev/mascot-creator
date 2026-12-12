@@ -37,6 +37,7 @@ export const TYPES = {
   BlendState1DInput: 76,
   BlendAnimation1D: 75,
   Bone: 40,
+  ClippingShape: 42,
   RootBone: 41,
   Skin: 43,
   Tendon: 44,
@@ -63,6 +64,9 @@ export const PROPS = {
   scaleX: [16, 'double'],
   scaleY: [17, 'double'],
   opacity: [18, 'double'],
+  clipSourceId: [92, 'uint'],
+  clipFillRule: [93, 'uint'],
+  clipVisible: [94, 'bool'],
   // Bones / skinning
   length: [89, 'double'],
   rootBoneX: [90, 'double'],

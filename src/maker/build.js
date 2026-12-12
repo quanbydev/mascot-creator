@@ -216,6 +216,10 @@ export function buildMascot(an, { name = 'Mascot', autoBlush = true } = {}) {
     art(`eyeBall${s}`, `pupil${s}`, { ellipse: { w: pb[2] - pb[0], h: pb[3] - pb[1] }, fill: dark });
     const gl = e.glints.length ? e.glints : [{ x: (pb[0] + (pb[2] - pb[0]) * 0.65) / K, y: (pb[1] + (pb[3] - pb[1]) * 0.3) / K, r: ((pb[2] - pb[0]) * 0.14) / K }, { x: (pb[0] + (pb[2] - pb[0]) * 0.32) / K, y: (pb[1] + (pb[3] - pb[1]) * 0.72) / K, r: ((pb[2] - pb[0]) * 0.06) / K }];
     gl.forEach((g, k) => art(`glint${k}${s}`, `pupil${s}`, { ellipse: { w: g.r * 2 * K, h: g.r * 2 * K, cx: g.x * K - pc[0], cy: g.y * K - pc[1] }, fill: 'glint' }));
+    // eyelids only show inside the eye's own outline (eyes that reach past the head edge would
+    // otherwise show the lid's square corners)
+    art(`eyeClip${s}`, `eye${s}`, { ellipse: { w: (rx + rimK) * 2 + 1, h: (ry + rimK) * 2 + 1 }, fill: '#ffffff00' });
+    for (const id of [`lid${s}`, `blink${s}`]) nodes.find((n) => n.id === id).clip = `eyeClip${s}`;
     const lw = rx + 8 + rimK, lh = ry + 6 + rimK * 2;
     const LID = `M${-lw} -6L${lw} -6L${lw} ${lh * 0.9}C${lw * 0.5} ${lh * 1.32} ${-lw * 0.5} ${lh * 1.32} ${-lw} ${lh * 0.9}Z`;
     art(`lid${s}Shape`, `lid${s}`, { d: LID, fill: lidFor(i) });

@@ -177,6 +177,12 @@ export function compileModel(model) {
     interp[name] = local(push('CubicEaseInterpolator', { x1: cp[0], y1: cp[1], x2: cp[2], y2: cp[3] }));
   }
 
+  // Clipping: a node with `clip: shapeId` only draws inside that shape's outline.
+  for (const n of model.nodes) if (n.clip) {
+    if (!ids.has(n.clip)) throw new Error(`Node "${n.id}" clips to unknown shape "${n.clip}"`);
+    push('ClippingShape', { parentId: ids.get(n.id), clipSourceId: ids.get(n.clip), clipFillRule: 0, clipVisible: true });
+  }
+
   // ---- Animations ----------------------------------------------------------
   const animIndex = new Map();
   (model.animations || []).forEach((a, ai) => {
