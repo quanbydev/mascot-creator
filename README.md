@@ -19,9 +19,8 @@ npm install
 npm run dev        # builds dist/ and serves http://localhost:5173/web/
 ```
 
-- **Viewer**: `http://localhost:5173/web/`. Ready-made "moments", every pose, mood, color, trigger and toggle, eyes that follow the cursor, tap to poke, and integration snippets.
+- **Viewer**: `http://localhost:5173/web/`. One page for every mascot: a list on the left, **+ Add a mascot** to upload a reference image in the [upload format](docs/UPLOAD-FORMAT.md), and the same controls for all of them. Ready-made "moments", every pose, mood, color, trigger and toggle, eyes that follow the cursor, tap to poke, and integration snippets.
 - **Pose lab**: `http://localhost:5173/web/lab.html?cells=thinking:neutral:glasses,idle:happy:head`. Renders several configurations side by side (`pose[:mood][:glasses][:head][:outline][:trigger!]`).
-- **Create**: `http://localhost:5173/web/create.html`. Upload a parts sheet in the [upload format](docs/UPLOAD-FORMAT.md) and get a new animated mascot.
 - **Editor**: `http://localhost:5173/web/editor.html`. Pose bones by dragging them, edit keyframes on a timeline, change the palette, test the state machine live, and export `.riv`, model JSON or SVG.
 
 ## What's in `dist/`
@@ -91,7 +90,7 @@ There's no Rive editor in this pipeline. The `.riv` is written directly from cod
 
 ## Make a new mascot (upload)
 
-Open **Create** (`/web/create.html`), upload one image in the **mascot upload format**, and get a rigged, animated `.riv` back in a couple of seconds, all in the browser. The image can be made with any tool (an AI image generator, Figma, Illustrator, by hand); only the format matters. The full spec is in [`docs/UPLOAD-FORMAT.md`](docs/UPLOAD-FORMAT.md).
+In the **Viewer**, click **+ Add a mascot** and upload one image in the **mascot upload format**. A couple of seconds later it joins the mascot list with the same Moments, Pose, Mood, Body color, Reactions and Gear controls as every other mascot, and a `.riv` download. It all runs in the browser, and added mascots are kept in that browser. The image can be made with any tool (an AI image generator, Figma, Illustrator, by hand); only the format matters. The full spec is in [`docs/UPLOAD-FORMAT.md`](docs/UPLOAD-FORMAT.md).
 
 <p align="center"><img src="web/format/guide.png" alt="The upload format: a 5 x 3 grid of parts, shown with Qee" width="760" /></p>
 
@@ -121,7 +120,7 @@ src/character/          the mascot: traced art, rig, animations, state machine
 src/maker/              upload format -> mascot: image analysis, tracing, auto-rig, animations
 src/riv/                model -> .riv compiler (binary writer, skinning, SVG export)
 tools/                  build, trace, dev-server and site scripts
-web/                    viewer (index.html), editor (editor.html), create (create.html), pose lab (lab.html)
+web/                    viewer with the mascot list and upload (index.html), editor (editor.html), pose lab (lab.html)
 web/format/             upload template, guide and the Qee example upload
 dist/                   built outputs: qee.riv, qee.model.json, qee.svg
 docs/                   README images

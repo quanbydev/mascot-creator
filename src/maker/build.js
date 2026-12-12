@@ -487,6 +487,6 @@ function assemble({ name, nodes, shapes, pal, lib, gear, ROOT, hbA, pivot, color
     format: 'mascot-model@1', name,
     artboard: { name, width: ARTBOARD.width, height: ARTBOARD.height },
     palette: pal, nodes, shapes, animations, stateMachines: [sm],
-    meta: { poses: POSES, moods: MOODS, skins: skins.map((c) => c.name), oneShots: ONE_SHOTS, inputs: INPUTS, gear },
+    meta: { poses: POSES, moods: MOODS, skins: skins.map((c) => c.name), swatches: skins.map((c) => (c.shift ? recolor(bodyBase, c.shift) : pal[bodyBase])), oneShots: ONE_SHOTS, inputs: INPUTS, gear },
   };
 }

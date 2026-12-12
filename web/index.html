@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Qee Viewer</title>
+  <title>Mascot Viewer</title>
   <link rel="stylesheet" href="./shared.css" />
   <link rel="stylesheet" href="./apple.css" />
   <style>
@@ -34,20 +34,71 @@
       .stage { height: 62vh; min-height: 360px; }
       .panel { max-height: none; }
     }
+      .layout { grid-template-columns: 232px minmax(0, 1fr) 380px; }
+    .side { max-height: calc(100vh - 100px); overflow: auto; display: flex; flex-direction: column; }
+    .mlist { display: flex; flex-direction: column; gap: 6px; }
+    .mitem { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left; width: 100%; color: inherit; font: inherit; }
+    .mitem:hover { background: var(--fill); }
+    .mitem[aria-current='true'] { background: var(--accent-soft); border-color: var(--accent); }
+    .mitem img, .mitem .ph { width: 44px; height: 44px; border-radius: 10px; background: var(--fill); flex: none; object-fit: contain; }
+    .mitem b { display: block; font-size: 13.5px; } .mitem span { font-size: 11.5px; color: var(--ink-3); }
+    .mitem .x { margin-left: auto; border: 0; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 6px; }
+    .mitem .x:hover { background: var(--fill-hover); color: var(--ink); }
+    .add { margin-top: 10px; }
+    .addbox { margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--fill); font-size: 12.5px; }
+    .addbox input[type=text] { width: 100%; height: 32px; border-radius: 8px; border: 0; background: var(--surface); padding: 0 8px; font: inherit; color: var(--ink); margin-bottom: 8px; }
+    .addbox label { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 8px; color: var(--ink-2); }
+    .addbox .msg { margin-top: 6px; color: var(--ink-3); } .addbox .msg.bad { color: #d70015; } .addbox .msg.need { color: #b25000; font-weight: 600; }
+    .addbox .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .rules { font-size: 12.5px; color: var(--ink-2); padding-left: 16px; margin: 6px 0 0; } .rules li { margin: 3px 0; }
+    .stage.over { outline: 3px dashed var(--accent); outline-offset: -10px; }
+    @media (max-width: 1100px) { .layout { grid-template-columns: 200px minmax(0, 1fr); } .panel { grid-column: 1 / -1; max-height: none; } }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { max-height: none; } .mlist { flex-direction: row; overflow-x: auto; } .mitem { width: auto; flex: none; } }
   </style>
 </head>
 <body class="apple">
   <header class="topbar">
-    <a class="brand" href="./"><b>Q<i>ee</i></b><span>Quanby Legal mascot · Rive</span></a>
-    <nav class="nav"><a href="./" aria-current="page">Viewer</a><a href="./editor.html">Editor</a><a href="./create.html">Create</a><a href="./designv2.html">DesignV2</a></nav>
+    <a class="brand" href="./"><b>Mascots</b><span id="tag">animated Rive mascots</span></a>
+    <nav class="nav"><a href="./" aria-current="page">Viewer</a><a href="./editor.html">Editor</a></nav>
     <div class="spacer"></div>
-    <a class="btn sm" href="../dist/qee.svg" download>SVG</a>
-    <a class="btn sm primary" href="../dist/qee.riv" download>Download .riv</a>
+    <a class="btn sm primary" id="dlRiv" download>Download .riv</a>
   </header>
 
   <main class="layout">
+    <aside class="side card">
+      <div class="section">
+        <h3>Mascots <small id="count"></small></h3>
+        <div class="mlist" id="mlist"></div>
+        <button class="btn add" id="add">+ Add a mascot</button>
+        <div class="addbox hidden" id="addbox">
+          <input type="text" id="newName" placeholder="Mascot name" maxlength="24" />
+          <label><input type="checkbox" id="consent" /> <span>I own this character or have the rights to use it.</span></label>
+          <div class="row">
+            <button class="btn sm primary" id="pick">Upload reference image</button>
+            <button class="btn sm ghost" id="cancelAdd">Cancel</button>
+          </div>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="msg" id="addMsg">One image in the mascot format (5 × 3 cells). You can also drop it on the stage.</div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-weight:600">Format and examples</summary>
+            <ul class="rules">
+              <li>PNG or JPG, <b>5 : 3</b>, white background, flat colours, no outlines.</li>
+              <li>One part per cell, each drawn where it sits on the finished character.</li>
+              <li>Required: head, body, two arms, two feet. Optional: ears, hat, glasses, outfit, held item, tail.</li>
+            </ul>
+            <div class="row" style="margin-top:8px">
+              <a class="btn sm" href="./format/template.png" download>Template</a>
+              <a class="btn sm" href="./format/guide.png" target="_blank">Guide</a>
+            </div>
+            <div class="row" style="margin-top:6px" id="examples"></div>
+          </details>
+        </div>
+      </div>
+    </aside>
+
     <section class="stage" id="stage" data-bg="paper">
-      <canvas id="canvas" aria-label="Qee, the Quanby Legal owl mascot. Click to poke."></canvas>
+      <canvas id="canvas" aria-label="The selected mascot. Click to poke."></canvas>
       <div class="hud">
         <span class="pill readout" id="readout">loading…</span>
         <div class="spacer"></div>
@@ -60,13 +111,13 @@
       </div>
       <div class="foot">
         <label class="pill toggle" style="padding-right:4px"><span>Eyes follow cursor</span><input type="checkbox" id="follow" checked /></label>
-        <span class="pill muted">Tap Qee to poke</span>
+        <span class="pill muted">Tap the mascot to poke</span>
       </div>
     </section>
 
     <aside class="panel card">
       <div class="section">
-        <h3>Moments <small>pose + mood + gear</small></h3>
+        <h3>Moments <small>pose + mood</small></h3>
         <div class="moments" id="moments"></div>
       </div>
       <div class="section">
@@ -91,9 +142,7 @@
       </div>
       <div class="section">
         <h3>Gear &amp; view</h3>
-        <label class="toggle"><span>Reading glasses <span class="muted">(<code>glasses</code>)</span></span><input type="checkbox" id="glasses" /></label>
-        <label class="toggle"><span>Hoodie <span class="muted">(<code>hoodie</code>)</span></span><input type="checkbox" id="hoodie" checked /></label>
-        <label class="toggle"><span>Head only <span class="muted">(<code>headOnly</code>)</span></span><input type="checkbox" id="headOnly" /></label>
+        <div id="toggles"></div>
       </div>
       <div class="section">
         <h3>Gaze</h3>
@@ -104,7 +153,7 @@
         <h3>Use it in your app</h3>
         <div class="tabs" role="tablist" id="codeTabs"></div>
         <pre class="code" id="code"></pre>
-        <h3 style="margin-top:16px">State machine <small><code>Qee</code></small></h3>
+        <h3 style="margin-top:16px">State machine <small><code id="smName"></code></small></h3>
         <table class="kv" id="inputs"></table>
       </div>
     </aside>

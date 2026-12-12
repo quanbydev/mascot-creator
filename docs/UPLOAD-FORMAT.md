@@ -1,6 +1,6 @@
 # Mascot upload format (v1)
 
-One image in, one animated Rive mascot out. Make the image with any tool you like (an AI image generator, Figma, Illustrator, Procreate, by hand). The system only checks that it follows this format.
+One image in, one animated Rive mascot out. Upload it from the Viewer with **+ Add a mascot**. Make the image with any tool you like (an AI image generator, Figma, Illustrator, Procreate, by hand). The system only checks that it follows this format.
 
 ![The format, shown with Qee](../web/format/guide.png)
 
