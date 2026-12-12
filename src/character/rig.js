@@ -85,8 +85,8 @@ export const JOINTS = {
   spine: [R(170, 360), R(170, 290), R(170, 216)],
   head: R(170, 216), // the head turns and tilts around its base
   face: R(170, 138), // eye line
-  tuftL: [R(88, 50), R(75, 34), R(66, 19)],
-  tuftR: [R(252, 50), R(265, 34), R(274, 19)],
+  tuftL: [R(90, 62), R(62, 48), R(38, 35)],
+  tuftR: [R(250, 62), R(278, 48), R(302, 35)],
   shoulderL: [R(122, 232), R(74, 228)],
   shoulderR: [R(218, 232), R(266, 228)],
   wingL: R(72, 228), wingR: R(268, 228), // shoulders
@@ -108,7 +108,7 @@ export const WING_LEN = Math.hypot(JOINTS.wingTipL[0] - JOINTS.wingL[0], JOINTS.
 // Artboard placement of the root pivot (the ground point between the feet).
 export const ARTBOARD = { width: 1000, height: 1000, rootX: 500, rootY: 890 };
 export const HEAD_SCALE = 1.0;
-export const HEAD_BOUNDS = { top: R(0, 17)[1], bottom: R(0, 226)[1] }; // tuft tips .. chin, for the head-only view
+export const HEAD_BOUNDS = { top: R(0, 32)[1], bottom: R(0, 226)[1] }; // tuft tips .. chin, for the head-only view
 
 // ---------------------------------------------------------------------------
 
@@ -274,7 +274,7 @@ export function buildRig() {
     rel(`pupil${s}`, `eyeOpen${s}`, 4 * K * inward, 4 * K); // pupils sit slightly inward and low
     rel(`lid${s}`, `eye${s}`, 0, -EYE_RY - 8, { scaleY: 0 }); // mood eyelid, grows down from the top
     rel(`blink${s}`, `eye${s}`, 0, -EYE_RY - 8, { scaleY: 0 }); // blink eyelid
-    rel(`brow${s}`, 'face', (s === 'L' ? -55 : 55) * K, -61 * K);
+    rel(`brow${s}`, 'face', (s === 'L' ? -55 : 55) * K, -57 * K);
     rel(`cheek${s}`, 'face', (s === 'L' ? -88 : 88) * K, 44 * K, { opacity: 0 });
   }
   rel('beak', 'face', 0, 22 * K);
@@ -360,7 +360,7 @@ export function buildRig() {
   // Feather tufts, behind the head.
   for (const s of ['L', 'R']) tracedShape(`tuft${s}Shape`, `tuft${s}`, `tuft${s}`, 'body', { smooth: { keep: 36, blur: 1 }, stroke: { color: 'line', width: LINE_W * 2 }, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });
 
-  // Head: purple cap + rim with feather spikes, cream face with the widow's peak.
+  // Head: smooth round purple head, cream face with the widow's peak.
   tracedShape('headShape', 'head', 'head', 'body', { smooth: { keep: 90, blur: 0.8 }, stroke: LINE });
   // Fill-only tuft copies over the head's outline, so tufts and cap read as one shape.
   for (const s of ['L', 'R']) tracedShape(`tuft${s}Fill`, `tuft${s}`, `tuft${s}`, 'body', { smooth: { keep: 36, blur: 1 }, skin: [`tuft${s}1`, `tuft${s}2`], skinFalloff: 3 });

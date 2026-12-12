@@ -109,7 +109,7 @@ const byPoint = (x, y) => big.find((c) => c.id === compAt(x, y));
 // One sample point inside each exploded part on the sheet.
 const P = {
   head: byPoint(750, 86),
-  tuftL: byPoint(174, 107), tuftR: byPoint(1276, 107),
+  tuftL: byPoint(174, 134), tuftR: byPoint(1276, 134),
   beak: byPoint(220, 273),
   hood: byPoint(1058, 382),
   bib: byPoint(270, 452),
