@@ -291,7 +291,9 @@ export function buildRig() {
   node('fluff', 'body', ...R(170, 360));
   node('chest', 'body', ...JOINTS.spine[0]);
   chain(['spine1', 'spine2'], 'chest', JOINTS.spine);
-  node('hoodie', 'chest', ...JOINTS.spine[0]); // hoodie details: hem, bib, hood, zip, strings
+  node('hoodie', 'chest', ...JOINTS.spine[0]); // everything drawn on the chest (hidden in the head-only view)
+  rel('gear', 'hoodie', 0, 0); // hoodie details: pocket, hem, bib, hood, zip, strings (the `hoodie` toggle)
+  rel('bare', 'hoodie', 0, 0, { opacity: 0 }); // what shows with the hoodie off: cream belly
   node('props', 'chest', ...JOINTS.chestProps);
   for (const id of ['doc', 'tablet', 'paper']) rel(id, 'props', 0, 0, { opacity: 0 });
   for (const s of ['L', 'R']) {
@@ -347,15 +349,18 @@ export function buildRig() {
 
   // Hoodie: body + kangaroo pocket + hem line, skinned to the spine.
   tracedShape('torso', 'chest', 'torso', 'body', { stroke: LINE, ...SK });
-  tracedShape('pocket', 'chest', 'pocket', 'shade', { stroke: THIN, ...SK });
-  refArt('hemLine', 'hoodie', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: THIN, ...SK });
+  // Bare belly (hoodie off): a cream patch with a few feather ticks.
+  refArt('bellyShape', 'bare', 'M170 232C212 232 236 262 236 298C236 330 208 354 170 354C132 354 104 330 104 298C104 262 128 232 170 232Z', { fill: 'face', ...SK });
+  refArt('bellyTicks', 'bare', 'M150 268C154 274 160 274 164 268M178 268C182 274 188 274 192 268M164 290C168 296 174 296 178 290', { stroke: { color: 'paperLine', width: 4 }, ...SK });
+  tracedShape('pocket', 'gear', 'pocket', 'shade', { stroke: THIN, ...SK });
+  refArt('hemLine', 'gear', 'M80 343C110 352 140 354 170 354C200 354 230 352 260 343', { stroke: THIN, ...SK });
   // Zip pull and drawstrings.
-  refArt('zipper', 'hoodie', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
-  refArt('zipperLine', 'hoodie', 'M170 286L170 302', { stroke: { color: 'line', width: 3 }, ...SK });
-  refArt('stringL', 'hoodie', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
-  refArt('stringR', 'hoodie', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
-  refArt('beadL', 'hoodie', 'M136 278L136 282', { stroke: { color: 'line', width: 8 }, ...SK });
-  refArt('beadR', 'hoodie', 'M200 278L200 282', { stroke: { color: 'line', width: 8 }, ...SK });
+  refArt('zipper', 'gear', 'M170 258L170 284', { stroke: { color: 'zip', width: 6 }, ...SK });
+  refArt('zipperLine', 'gear', 'M170 286L170 302', { stroke: { color: 'line', width: 3 }, ...SK });
+  refArt('stringL', 'gear', 'M136 240C135 254 135 266 136 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
+  refArt('stringR', 'gear', 'M200 240C201 254 201 266 200 278', { stroke: { color: 'line', width: 3.5 }, ...SK });
+  refArt('beadL', 'gear', 'M136 278L136 282', { stroke: { color: 'line', width: 8 }, ...SK });
+  refArt('beadR', 'gear', 'M200 278L200 282', { stroke: { color: 'line', width: 8 }, ...SK });
   // Q logo on the chest.
   node('logo', 'spine2', ...R(217, 270));
   qLogo('logoQ', 'logo', 0, 0, 23, 'logo', 9);
@@ -388,8 +393,8 @@ export function buildRig() {
     worldArt(`cuff${s}`, `wing${s}`, cuff, { stroke: THIN, skin: bones, skinFalloff: 4 });
   }
   // The hood drapes over the shoulders, so the sleeves come out from under it.
-  tracedShape('bibShape', 'hoodie', 'bib', 'face', { ...SK });
-  tracedShape('hoodShape', 'hoodie', 'hood', 'body', { stroke: LINE, ...SK });
+  tracedShape('bibShape', 'gear', 'bib', 'face', { ...SK });
+  tracedShape('hoodShape', 'gear', 'hood', 'body', { stroke: LINE, ...SK });
   // Hand props, in front of the hands.
   art('stylusBody', 'stylus', { d: rr(11, 96, 5.5), fill: 'ink', rotation: -28, x: 14, y: 2 });
   art('stylusTip', 'stylus', { ellipse: { w: 9, h: 13 }, fill: 'paperLine', rotation: -28, x: 37, y: 45 });

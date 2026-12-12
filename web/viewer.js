@@ -57,8 +57,9 @@ function sync() {
   document.querySelectorAll('#colors .color').forEach((b, i) => b.setAttribute('aria-pressed', String(i === inp.color.value)));
   $('#glasses').checked = inp.glasses.value;
   $('#headOnly').checked = inp.headOnly.value;
+  $('#hoodie').checked = inp.hoodie.value;
   $('#readout').textContent = `pose ${pose} · ${POSES[pose]}   mood ${mood} · ${MOODS[mood]}`;
-  store.set('qee.viewer', { pose, mood, color: inp.color.value, glasses: inp.glasses.value, headOnly: inp.headOnly.value });
+  store.set('qee.viewer', { pose, mood, color: inp.color.value, glasses: inp.glasses.value, headOnly: inp.headOnly.value, hoodie: inp.hoodie.value });
 }
 
 function buildControls() {
@@ -81,6 +82,7 @@ function buildControls() {
   document.querySelectorAll('[data-trigger]').forEach((b) => (b.onclick = () => fire(b.dataset.trigger)));
   $('#glasses').onchange = (e) => set('glasses', e.target.checked);
   $('#headOnly').onchange = (e) => set('headOnly', e.target.checked);
+  $('#hoodie').onchange = (e) => set('hoodie', e.target.checked);
   for (const axis of ['lookX', 'lookY']) {
     $(`#${axis}`).oninput = (e) => { $('#follow').checked = false; gaze[axis] = +e.target.value; target[axis] = +e.target.value; };
   }

@@ -551,7 +551,7 @@ function renderSmBar() {
     return s;
   };
   bar.append(sel('pose', POSES), sel('mood', MOODS), sel('color', S.model.meta?.skins || ['black']));
-  for (const b of ['glasses', 'headOnly']) {
+  for (const b of ['glasses', 'hoodie', 'headOnly']) {
     const t = h(`<label class="toggle"><span>${b}</span><input type="checkbox" ${inputs[b].value ? 'checked' : ''}/></label>`);
     $('input', t).onchange = (e) => { inputs[b].value = e.target.checked; };
     bar.append(t);

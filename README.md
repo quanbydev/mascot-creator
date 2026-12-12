@@ -39,12 +39,13 @@ npm run dev        # builds dist/ and serves http://localhost:5173/web/
 | `mood` | number | 0 neutral · 1 happy · 2 curious · 3 confident · 4 winking · 5 determined · 6 sad · 7 surprised · 8 sleepy · 9 tired |
 | `color` | number | 0 purple (brand) · 1 indigo · 2 magenta · 3 teal · 4 charcoal |
 | `glasses` | bool | round reading glasses (default off) |
+| `hoodie` | bool | hoodie on (default) or off, showing the cream belly |
 | `outline` | bool | light rim around the silhouette, for dark backgrounds |
 | `headOnly` | bool | just the head, zoomed to fill the frame (avatars, chat bubbles) |
 | `lookX` / `lookY` | number | −100…100 gaze |
 | `jump`, `hi`, `poke` | trigger | one-shots that return to the current pose |
 
-Ten layers run at once: **Body** (poses and one-shots), **Ambient** (feather-tuft sway and twitches), **Blink**, **Face** (moods, plus a surprised flash on `poke`), **Glasses**, **Color**, **View**, **Outline**, **LookX**, **LookY**. Pose, mood, color and toggles combine freely.
+Eleven layers run at once: **Body** (poses and one-shots), **Ambient** (feather-tuft sway and twitches), **Blink**, **Face** (moods, plus a surprised flash on `poke`), **Glasses**, **Color**, **View**, **Outline**, **Hoodie**, **LookX**, **LookY**. Pose, mood, color and toggles combine freely.
 
 ```js
 import { Rive } from '@rive-app/canvas';

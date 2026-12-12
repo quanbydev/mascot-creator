@@ -20,7 +20,7 @@
 <script type="module">
 // Pose lab: renders several state-machine configurations side by side.
 //   lab.html?cells=idle:happy,thinking:neutral:glasses:head&cols=4&t=1.2
-// Each cell is pose[:mood][:glasses][:head][:outline][:<trigger>!]
+// Each cell is pose[:mood][:glasses][:nohoodie][:head][:outline][:<trigger>!]
 import { mountRive, inputsOf } from './lib/stage.js';
 import { POSES, MOODS } from '../src/character/index.js';
 
@@ -45,6 +45,7 @@ window.labReady = Promise.all(cells.map(async (spec) => {
   const mood = flags.find((f) => MOODS.includes(f));
   if (mood) i.mood.value = MOODS.indexOf(mood);
   if (flags.includes('glasses')) i.glasses.value = true;
+  if (flags.includes('nohoodie')) i.hoodie.value = false;
   if (head) i.headOnly.value = true;
   if (flags.includes('outline')) i.outline.value = true;
   for (const f of flags) if (f.endsWith('!')) i[f.slice(0, -1)]?.fire();

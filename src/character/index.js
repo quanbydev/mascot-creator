@@ -22,7 +22,7 @@ const HEAD_VIEW = (() => {
   return { scale, dy: +(ARTBOARD.height / 2 - ARTBOARD.rootY + rise * scale).toFixed(2) };
 })();
 const BELOW_NECK = [
-  'wingL', 'wingR', 'footL', 'footR', 'fluff', 'props', 'torso', 'pocket', 'hoodie', 'logo', 'shadow',
+  'wingL', 'wingR', 'footL', 'footR', 'fluff', 'props', 'torso', 'hoodie', 'logo', 'shadow',
   ...['torso', 'hoodShape'].map((id) => `${id}Outline`),
 ];
 function viewAnimations() {
@@ -51,6 +51,19 @@ export const SKINS = [
   { name: 'teal', body: '#1f8a8a', shade: '#187272', line: '#0e4f4f' },
   { name: 'charcoal', body: '#4a4d59', shade: '#3d404a', line: '#25272e' },
 ];
+
+/** Hoodie on/off: fades the hoodie details out and the bare belly in. */
+const HOODIE_PARTS = ['gear', 'logoQRing', 'logoQTail', 'logoSwoosh', 'cuffL', 'cuffR'];
+function hoodieAnimations() {
+  const pose = (on) => [
+    ...HOODIE_PARTS.map((target) => ({ target, prop: 'opacity', keys: [[0, on ? 1 : 0, 'hold']] })),
+    { target: 'bare', prop: 'opacity', keys: [[0, on ? 0 : 1, 'hold']] },
+  ];
+  return [
+    { name: 'hoodie_on', duration: 0.5, loop: 'loop', fps: 60, tracks: pose(true) },
+    { name: 'hoodie_off', duration: 0.5, loop: 'loop', fps: 60, tracks: pose(false) },
+  ];
+}
 
 /** Outline on/off: fades every outline copy's stroke in or out. */
 function outlineAnimations(palette) {
@@ -201,6 +214,7 @@ export const INPUTS = [
   { name: 'pose', type: 'number', value: 0, description: `Body pose: ${POSES.map((p, i) => `${i}=${p}`).join(', ')}` },
   { name: 'mood', type: 'number', value: 0, description: `Facial expression: ${MOODS.map((p, i) => `${i}=${p}`).join(', ')}` },
   { name: 'color', type: 'number', value: 0, description: `Body color: ${SKINS.map((c, i) => `${i}=${c.name}`).join(', ')}` },
+  { name: 'hoodie', type: 'bool', value: true, description: 'Hoodie on (true) or off, showing the cream belly (false)' },
   { name: 'outline', type: 'bool', value: false, description: 'Light rim around the silhouette, for dark backgrounds' },
   { name: 'headOnly', type: 'bool', value: false, description: 'Show just the head, zoomed to fill the frame (avatars, chat bubbles)' },
   { name: 'glasses', type: 'bool', value: false, description: 'Round reading glasses on (true) or off (false)' },
@@ -251,6 +265,7 @@ export function buildStateMachine() {
   const glasses = toggle('Glasses', 'glasses', 'glasses_on', 'glasses_off', 380);
   const view = toggle('View', 'headOnly', 'view_head', 'view_full', 220);
   const outline = toggle('Outline', 'outline', 'outline_on', 'outline_off', 250);
+  const hoodie = toggle('Hoodie', 'hoodie', 'hoodie_on', 'hoodie_off', 300);
   const skinStates = SKINS.map((c) => `color_${c.name}`);
   const color = {
     name: 'Color',
@@ -274,6 +289,7 @@ export function buildStateMachine() {
       color,
       view,
       outline,
+      hoodie,
       blend('LookX', 'lookX', [['look_left', -100], ['look_center', 0], ['look_right', 100]]),
       blend('LookY', 'lookY', [['look_up', -100], ['look_middle', 0], ['look_down', 100]]),
     ],
@@ -293,6 +309,7 @@ export function buildModel() {
   }
   animations.push(...skinAnimations(shapes, PALETTE));
   animations.push(...outlineAnimations(PALETTE));
+  animations.push(...hoodieAnimations());
   // Zooming scales around the root (the ground point), so the root also moves
   // down by HEAD_VIEW.dy to bring the enlarged head back to the artboard centre.
   const root = nodes.find((n) => n.id === 'root');
