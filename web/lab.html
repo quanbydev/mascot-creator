@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hoot Pose Lab</title>
+<title>Qee Pose Lab</title>
 <style>
   body { margin: 0; font: 12px -apple-system, system-ui, sans-serif; background: #f2f2f2; }
   #grid { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 8px; padding: 8px; }
@@ -39,7 +39,7 @@ window.labReady = Promise.all(cells.map(async (spec) => {
   wrap.append(canvas);
   fig.append(wrap, Object.assign(document.createElement('figcaption'), { textContent: spec }));
   grid.append(fig);
-  const r = await mountRive(canvas, `../dist/hoot.riv?${Date.now()}`, { stateMachine: 'Hoot' });
+  const r = await mountRive(canvas, `../dist/qee.riv?${Date.now()}`, { stateMachine: 'Qee' });
   const i = inputsOf(r);
   i.pose.value = Math.max(0, POSES.indexOf(pose));
   const mood = flags.find((f) => MOODS.includes(f));

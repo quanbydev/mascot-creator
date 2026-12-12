@@ -1,4 +1,4 @@
-// Hoot editor: edits the mascot model (rig, keyframes, palette) and recompiles
+// Qee editor: edits the mascot model (rig, keyframes, palette) and recompiles
 // the .riv in the browser on every change, previewed with the real Rive runtime.
 import { mountRive, inputsOf, containTransform, download, store } from './lib/stage.js';
 import { samplePose, sampleTrack } from './lib/sampler.js';
@@ -13,12 +13,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const fmt = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 const DIAMOND = '<svg viewBox="0 0 12 12"><path d="M6 0.8 11.2 6 6 11.2 0.8 6Z" fill="currentColor"/></svg>';
 const CHANNELS = [['rotation', 'rot°'], ['x', 'x'], ['y', 'y'], ['scaleX', 'scale x'], ['scaleY', 'scale y'], ['opacity', 'opacity']];
-const STORE_KEY = 'hoot.editor.model';
+const STORE_KEY = 'qee.editor.model';
 
 // ---- state ------------------------------------------------------------------
 const S = {
   model: null,
-  tab: store.get('hoot.editor.tab', 'animate'),
+  tab: store.get('qee.editor.tab', 'animate'),
   mode: 'anim',
   anim: 'idle',
   time: 0,
@@ -141,7 +141,7 @@ async function preview() {
   S.bytes = bytes;
   const canvas = $('#rive');
   const smInputs = rive && S.mode === 'sm' ? Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value])) : null;
-  const opts = S.mode === 'sm' ? { stateMachine: 'Hoot' } : { animation: anim().name, autoplay: false };
+  const opts = S.mode === 'sm' ? { stateMachine: 'Qee' } : { animation: anim().name, autoplay: false };
   let r;
   try { r = await mountRive(canvas, bytes, opts); } catch (e) { setStatus('⚠ runtime rejected the file'); console.error(e); return; }
   if (token !== mountToken) { r.cleanup(); return; }
@@ -495,10 +495,10 @@ function colorsPanel() {
   }
   const presets = h('<div class="section"><h3>Quick themes</h3><div class="chips"></div></div>');
   const THEMES = {
-    'Original': { body: '#7b4f32', dark: '#5a3722', belly: '#f0d6ad', beak: '#f4a234' },
-    'Barn owl': { body: '#c99a5b', dark: '#8a6235', belly: '#fbf3e4', beak: '#e7c9a0' },
-    'Snowy': { body: '#dfe3ea', dark: '#9aa3b2', belly: '#ffffff', beak: '#2b1d16' },
-    'Midnight': { body: '#3b3f5c', dark: '#25283d', belly: '#a9b0d6', beak: '#ffc93c' },
+    'Brand': { body: '#6821a8', shade: '#5b1c98', line: '#3d0f78', beak: '#f39c34' },
+    'Indigo': { body: '#3b3fb8', shade: '#31349c', line: '#1e2070', beak: '#f39c34' },
+    'Magenta': { body: '#b8257f', shade: '#9c1c6b', line: '#6e104a', beak: '#f39c34' },
+    'Teal': { body: '#1f8a8a', shade: '#187272', line: '#0e4f4f', beak: '#f39c34' },
   };
   for (const [name, t] of Object.entries(THEMES)) {
     const b = h(`<button class="chip">${name}</button>`);
@@ -646,7 +646,7 @@ function updatePlayhead() {
 }
 
 // ---- wiring ---------------------------------------------------------------------------------
-document.querySelectorAll('.side-tabs button').forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; store.set('hoot.editor.tab', S.tab); renderAll(); }));
+document.querySelectorAll('.side-tabs button').forEach((b) => (b.onclick = () => { S.tab = b.dataset.tab; store.set('qee.editor.tab', S.tab); renderAll(); }));
 document.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => {
   if (S.mode === b.dataset.mode) return;
   S.mode = b.dataset.mode; S.playing = true; schedulePreview(); renderAll();
@@ -659,17 +659,17 @@ $('#showBones').onchange = (e) => { S.showBones = e.target.checked; };
 $('#undo').onclick = undo;
 $('#redo').onclick = redo;
 $('#reset').onclick = () => {
-  if (!confirm('Discard all edits and rebuild Hoot from source?')) return;
+  if (!confirm('Discard all edits and rebuild Qee from source?')) return;
   S.model = buildModel(); S.key = null; commit(); toast('Reset to source');
 };
-$('#exportRiv').onclick = () => { if (S.bytes) download('hoot.riv', S.bytes); };
-$('#exportJson').onclick = () => download('hoot.model.json', JSON.stringify(S.model, null, 1), 'application/json');
-$('#exportSvg').onclick = () => download('hoot.svg', modelToSvg(S.model), 'image/svg+xml');
+$('#exportRiv').onclick = () => { if (S.bytes) download('qee.riv', S.bytes); };
+$('#exportJson').onclick = () => download('qee.model.json', JSON.stringify(S.model, null, 1), 'application/json');
+$('#exportSvg').onclick = () => download('qee.svg', modelToSvg(S.model), 'image/svg+xml');
 $('#import').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   try {
     const m = JSON.parse(await f.text());
-    if (m.format !== 'mascot-model@1') throw new Error('not a Hoot model');
+    if (m.format !== 'mascot-model@1') throw new Error('not a Qee model');
     compileModel(m);
     S.model = m; S.key = null; commit(); toast('Model imported');
   } catch (err) { toast(`Import failed: ${err.message}`); }

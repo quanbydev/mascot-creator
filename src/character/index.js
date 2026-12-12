@@ -1,6 +1,6 @@
-// Assembles Hoot's full model: rig + artwork + animations + state machine.
+// Assembles Qee's full model: rig + artwork + animations + state machine.
 // The model is plain JSON, so the web editor can tweak it and re-compile.
-import { buildRig, PALETTE, ARTBOARD, OUTLINE_PARTS, JOINTS, HEAD_SCALE } from './rig.js';
+import { buildRig, PALETTE, ARTBOARD, OUTLINE_PARTS, JOINTS, HEAD_SCALE, HEAD_BOUNDS } from './rig.js';
 import { sampleTrack } from '../riv/sample.js';
 import {
   POSES, MOODS, ONE_SHOTS,
@@ -16,14 +16,14 @@ export { POSES, MOODS, ONE_SHOTS };
 // The zoom centres the head (tuft tips to chin, ~ assembled y 83..421 once the
 // head is scaled) in the artboard.
 const HEAD_VIEW = (() => {
-  const scale = 2.0;
-  const top = JOINTS.head[1] - (JOINTS.head[1] - 112) * HEAD_SCALE, bottom = JOINTS.head[1] - (JOINTS.head[1] - 424) * HEAD_SCALE;
+  const scale = 1.75;
+  const top = JOINTS.head[1] - (JOINTS.head[1] - HEAD_BOUNDS.top) * HEAD_SCALE, bottom = JOINTS.head[1] - (JOINTS.head[1] - HEAD_BOUNDS.bottom) * HEAD_SCALE;
   const centre = (top + bottom) / 2, rise = JOINTS.root[1] - centre;
   return { scale, dy: +(ARTBOARD.height / 2 - ARTBOARD.rootY + rise * scale).toFixed(2) };
 })();
 const BELOW_NECK = [
-  'tail', 'wingL', 'wingR', 'footL', 'footR', 'neckFill', 'torso', 'belly', 'shadow',
-  ...['neckFill', 'torso'].map((id) => `${id}Outline`),
+  'wingL', 'wingR', 'footL', 'footR', 'fluff', 'props', 'torso', 'hem', 'pocket', 'hoodShape', 'stringL', 'stringR', 'logo', 'shadow',
+  ...['torso', 'hoodShape'].map((id) => `${id}Outline`),
 ];
 function viewAnimations() {
   const pose = (head) => {
@@ -42,17 +42,14 @@ function viewAnimations() {
 
 // Body colors for the `color` input. Index 0 uses the palette, so palette edits
 // in the editor still change the default look; the others are fixed recolors.
-// Each skin recolours the body (head, torso), the dark feathers (wings, tufts,
-// tail, brows) and the belly.
+// Each skin recolours the purple feathers + hoodie, the darker hoodie details
+// and the outlines. Index 0 uses the palette (the brand purple).
 export const SKINS = [
-  { name: 'brown', body: 'body', dark: 'dark', belly: 'belly' },
-  { name: 'snowy', body: '#dfe3ea', dark: '#9aa3b2', belly: '#ffffff' },
-  { name: 'gray', body: '#6f7480', dark: '#4a4e58', belly: '#d9dbe0' },
-  { name: 'blue', body: '#3a6fd8', dark: '#244a9c', belly: '#bcd0f7' },
-  { name: 'pink', body: '#e8779f', dark: '#b94f78', belly: '#fbd3e1' },
-  { name: 'green', body: '#3a9a6a', dark: '#236b47', belly: '#c4ead4' },
-  { name: 'purple', body: '#7557d0', dark: '#4e3898', belly: '#d9cff6' },
-  { name: 'orange', body: '#e57a32', dark: '#a9521c', belly: '#fbd9bd' },
+  { name: 'purple', body: 'body', shade: 'shade', line: 'line' },
+  { name: 'indigo', body: '#3b3fb8', shade: '#31349c', line: '#1e2070' },
+  { name: 'magenta', body: '#b8257f', shade: '#9c1c6b', line: '#6e104a' },
+  { name: 'teal', body: '#1f8a8a', shade: '#187272', line: '#0e4f4f' },
+  { name: 'charcoal', body: '#4a4d59', shade: '#3d404a', line: '#25272e' },
 ];
 
 /** Outline on/off: fades every outline copy's stroke in or out. */
@@ -66,12 +63,14 @@ function outlineAnimations(palette) {
 }
 
 /** One held pose per skin that recolors every body/belly-filled shape. */
-function skinAnimations(shapes) {
-  const idsOf = (fill) => shapes.filter((s) => s.fill === fill).map((s) => s.id);
-  const groups = ['body', 'dark', 'belly'].map((k) => [k, idsOf(k)]);
+function skinAnimations(shapes, palette) {
+  const hex = (c) => (c.startsWith('#') ? c : palette[c]);
   return SKINS.map((skin) => ({
     name: `color_${skin.name}`, duration: 0.5, loop: 'loop', fps: 60,
-    tracks: groups.flatMap(([k, ids]) => ids.map((target) => ({ target, prop: 'color', keys: [[0, skin[k], 'hold']] }))),
+    tracks: [
+      ...shapes.filter((s) => s.fill === 'body' || s.fill === 'shade').map((s) => ({ target: s.id, prop: 'color', keys: [[0, hex(skin[s.fill]), 'hold']] })),
+      ...shapes.filter((s) => s.stroke?.color === 'line' && s.fill).map((s) => ({ target: s.id, prop: 'strokeColor', keys: [[0, hex(skin.line), 'hold']] })),
+    ],
   }));
 }
 
@@ -264,7 +263,7 @@ export function buildStateMachine() {
     states: [{ name: 'blend', blend: { input, animations: anims.map(([animation, value]) => ({ animation, value })) } }],
   });
   return {
-    name: 'Hoot',
+    name: 'Qee',
     inputs: INPUTS.map(({ description, ...i }) => i),
     layers: [
       body,
@@ -292,7 +291,7 @@ export function buildModel() {
     if (group === BODY_ANIMATIONS) compiled.forEach((a) => { distributeBends(a, objects); applyFollowThrough(a); });
     animations.push(...compiled);
   }
-  animations.push(...skinAnimations(shapes));
+  animations.push(...skinAnimations(shapes, PALETTE));
   animations.push(...outlineAnimations(PALETTE));
   // Zooming scales around the root (the ground point), so the root also moves
   // down by HEAD_VIEW.dy to bring the enlarged head back to the artboard centre.
@@ -308,8 +307,8 @@ export function buildModel() {
 
   return {
     format: 'mascot-model@1',
-    name: 'Hoot',
-    artboard: { name: 'Hoot', width: ARTBOARD.width, height: ARTBOARD.height },
+    name: 'Qee',
+    artboard: { name: 'Qee', width: ARTBOARD.width, height: ARTBOARD.height },
     palette: { ...PALETTE },
     nodes,
     shapes,

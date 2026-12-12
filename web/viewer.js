@@ -12,26 +12,28 @@ const label = (s) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpper
 
 // Workout-app moments: each sets several inputs at once.
 const MOMENTS = [
+  { name: 'Hi! I’m Qee', hint: 'wave · happy', pose: 'wave', mood: 'happy' },
   { name: 'Welcome back', hint: 'idle · happy · says hi', pose: 'idle', mood: 'happy', trigger: 'hi' },
-  { name: 'Hello there', hint: 'wave · happy', pose: 'wave', mood: 'happy' },
-  { name: 'Let me think', hint: 'thinking · neutral, glasses', pose: 'thinking', mood: 'neutral', glasses: true },
-  { name: 'Hmm?', hint: 'curious · surprised', pose: 'curious', mood: 'surprised' },
-  { name: 'Here’s how', hint: 'present left · happy, glasses', pose: 'presentLeft', mood: 'happy', glasses: true },
-  { name: 'Your plan', hint: 'present right · happy', pose: 'presentRight', mood: 'happy' },
-  { name: 'You did it!', hint: 'celebrate · happy', pose: 'celebrate', mood: 'happy' },
-  { name: 'Let’s go', hint: 'cheer · determined', pose: 'cheer', mood: 'determined' },
+  { name: 'Let me check', hint: 'thinking · curious', pose: 'thinking', mood: 'curious' },
+  { name: 'Your document', hint: 'holding document · happy', pose: 'document', mood: 'happy' },
+  { name: 'Filling it in', hint: 'tablet · neutral', pose: 'tablet', mood: 'neutral' },
+  { name: 'Verified!', hint: 'success · winking', pose: 'success', mood: 'winking' },
+  { name: 'Sign here', hint: 'sign · confident', pose: 'sign', mood: 'confident' },
+  { name: 'Notarized', hint: 'stamp · determined', pose: 'stamp', mood: 'determined' },
+  { name: 'Reviewing', hint: 'read · neutral, glasses', pose: 'read', mood: 'neutral', glasses: true },
+  { name: 'Step by step', hint: 'present left · happy', pose: 'presentLeft', mood: 'happy' },
+  { name: 'Next up', hint: 'present right · confident', pose: 'presentRight', mood: 'confident' },
+  { name: 'All done!', hint: 'celebrate · happy', pose: 'celebrate', mood: 'happy' },
+  { name: 'You got this', hint: 'cheer · determined', pose: 'cheer', mood: 'determined' },
   { name: 'Nice work', hint: 'clap · happy', pose: 'clap', mood: 'happy' },
-  { name: 'Party time', hint: 'dance · happy', pose: 'dance', mood: 'happy' },
-  { name: 'On my way', hint: 'flap · determined', pose: 'flap', mood: 'determined' },
   { name: 'Thank you', hint: 'heart · happy', pose: 'heart', mood: 'happy' },
-  { name: 'Big hug', hint: 'hug · proud', pose: 'hug', mood: 'proud' },
+  { name: 'Hmm?', hint: 'curious · curious', pose: 'curious', mood: 'curious' },
   { name: 'Not sure', hint: 'shrug · surprised', pose: 'shrug', mood: 'surprised' },
-  { name: 'Oops', hint: 'idle · sad', pose: 'idle', mood: 'sad' },
+  { name: 'Something’s missing', hint: 'idle · sad', pose: 'idle', mood: 'sad' },
   { name: 'Long day', hint: 'tired · tired', pose: 'tired', mood: 'tired' },
-  { name: 'Night night', hint: 'sleep · sleepy', pose: 'sleep', mood: 'sleepy' },
+  { name: 'Session paused', hint: 'sleep · sleepy', pose: 'sleep', mood: 'sleepy' },
   { name: 'Whoa!', hint: 'idle · surprised · poke', pose: 'idle', mood: 'surprised', trigger: 'poke' },
-  { name: 'Hop to it', hint: 'idle · happy · jump', pose: 'idle', mood: 'happy', trigger: 'jump' },
-  { name: 'Smarty pants', hint: 'idle · proud, glasses', pose: 'idle', mood: 'proud', glasses: true },
+  { name: 'Party', hint: 'dance · winking', pose: 'dance', mood: 'winking' },
 ];
 
 function toast(msg) {
@@ -56,7 +58,7 @@ function sync() {
   $('#glasses').checked = inp.glasses.value;
   $('#headOnly').checked = inp.headOnly.value;
   $('#readout').textContent = `pose ${pose} · ${POSES[pose]}   mood ${mood} · ${MOODS[mood]}`;
-  store.set('hoot.viewer', { pose, mood, color: inp.color.value, glasses: inp.glasses.value, headOnly: inp.headOnly.value });
+  store.set('qee.viewer', { pose, mood, color: inp.color.value, glasses: inp.glasses.value, headOnly: inp.headOnly.value });
 }
 
 function buildControls() {
@@ -85,9 +87,9 @@ function buildControls() {
   document.querySelectorAll('.swatch').forEach((s) => (s.onclick = () => {
     stage.dataset.bg = s.dataset.bg;
     document.querySelectorAll('.swatch').forEach((x) => x.setAttribute('aria-pressed', String(x === s)));
-    store.set('hoot.bg', s.dataset.bg);
+    store.set('qee.bg', s.dataset.bg);
   }));
-  const bg = store.get('hoot.bg');
+  const bg = store.get('qee.bg');
   if (bg) document.querySelector(`.swatch[data-bg="${bg}"]`)?.click();
 
   $('#inputs').innerHTML = INPUTS.map((i) => `<tr><td>${i.name}</td><td>${i.type}</td><td>${i.description}</td></tr>`).join('');
@@ -114,7 +116,7 @@ stage.addEventListener('pointermove', (e) => {
   if (!$('#follow').checked) return;
   const rect = canvas.getBoundingClientRect();
   const { s, ox, oy } = containTransform(rect.width, rect.height, ARTBOARD.width, ARTBOARD.height);
-  const headX = ox + 500 * s, headY = oy + (inp.headOnly?.value ? 500 : 375) * s;
+  const headX = ox + 500 * s, headY = oy + (inp.headOnly?.value ? 520 : 440) * s;
   target.lookX = Math.max(-100, Math.min(100, ((e.clientX - rect.left - headX) / (220 * s)) * 100));
   target.lookY = Math.max(-100, Math.min(100, ((e.clientY - rect.top - headY) / (220 * s)) * 100));
 });
@@ -135,62 +137,62 @@ canvas.addEventListener('click', () => fire('poke'));
 const SNIPPETS = {
   Web: `import { Rive } from '@rive-app/canvas';
 
-const hoot = new Rive({
-  src: 'hoot.riv',
+const qee = new Rive({
+  src: 'qee.riv',
   canvas: document.querySelector('canvas'),
-  stateMachines: 'Hoot',
+  stateMachines: 'Qee',
   autoplay: true,
   onLoad: () => {
-    hoot.resizeDrawingSurfaceToCanvas();
+    qee.resizeDrawingSurfaceToCanvas();
     const input = Object.fromEntries(
-      hoot.stateMachineInputs('Hoot').map((i) => [i.name, i]));
-    input.pose.value = 4;      // celebrate
+      qee.stateMachineInputs('Qee').map((i) => [i.name, i]));
+    input.pose.value = 5;      // success
     input.mood.value = 1;      // happy
-    input.color.value = 1;     // snowy
+    input.mood.value = 4;      // winking
     input.jump.fire();         // one-shot hop
   },
 });`,
   React: `import { useRive, useStateMachineInput } from '@rive-app/react-canvas';
 
-export function Hoot({ pose = 0, mood = 0 }) {
+export function Qee({ pose = 0, mood = 0 }) {
   const { rive, RiveComponent } = useRive({
-    src: '/hoot.riv', stateMachines: 'Hoot', autoplay: true,
+    src: '/qee.riv', stateMachines: 'Qee', autoplay: true,
   });
-  const poseIn = useStateMachineInput(rive, 'Hoot', 'pose');
-  const moodIn = useStateMachineInput(rive, 'Hoot', 'mood');
-  const jump = useStateMachineInput(rive, 'Hoot', 'jump');
+  const poseIn = useStateMachineInput(rive, 'Qee', 'pose');
+  const moodIn = useStateMachineInput(rive, 'Qee', 'mood');
+  const jump = useStateMachineInput(rive, 'Qee', 'jump');
   if (poseIn) poseIn.value = pose;
   if (moodIn) moodIn.value = mood;
   return <RiveComponent onClick={() => jump?.fire()} />;
 }`,
   SwiftUI: `import RiveRuntime
 
-struct HootView: View {
-  @StateObject var hoot = RiveViewModel(fileName: "hoot",
-                                        stateMachineName: "Hoot")
+struct QeeView: View {
+  @StateObject var qee = RiveViewModel(fileName: "qee",
+                                        stateMachineName: "Qee")
   var body: some View {
-    hoot.view()
+    qee.view()
       .onAppear {
-        hoot.setInput("pose", value: 2.0)   // flap
-        hoot.setInput("mood", value: 2.0)   // determined
-        hoot.setInput("glasses", value: true)
+        qee.setInput("pose", value: 3.0)   // document
+        qee.setInput("mood", value: 2.0)   // determined
+        qee.setInput("glasses", value: true)
       }
-      .onTapGesture { hoot.triggerInput("poke") }
+      .onTapGesture { qee.triggerInput("poke") }
   }
 }`,
-  Android: `// res/raw/hoot.riv  +  <app.rive.runtime.kotlin.RiveAnimationView
-//   app:riveResource="@raw/hoot" app:riveStateMachine="Hoot" />
-hootView.setNumberState("Hoot", "pose", 5f)       // sleep
-hootView.setNumberState("Hoot", "mood", 6f)       // sleepy
-hootView.setBooleanState("Hoot", "glasses", true)
-hootView.fireState("Hoot", "hi")`,
+  Android: `// res/raw/qee.riv  +  <app.rive.runtime.kotlin.RiveAnimationView
+//   app:riveResource="@raw/qee" app:riveStateMachine="Qee" />
+qeeView.setNumberState("Qee", "pose", 12f)      // sleep
+qeeView.setNumberState("Qee", "mood", 6f)       // sleepy
+qeeView.setBooleanState("Qee", "glasses", true)
+qeeView.fireState("Qee", "hi")`,
   Flutter: `RiveAnimation.asset(
-  'assets/hoot.riv',
-  stateMachines: const ['Hoot'],
+  'assets/qee.riv',
+  stateMachines: const ['Qee'],
   onInit: (artboard) {
-    final c = StateMachineController.fromArtboard(artboard, 'Hoot')!;
+    final c = StateMachineController.fromArtboard(artboard, 'Qee')!;
     artboard.addController(c);
-    (c.findInput<double>('pose') as SMINumber).value = 3;  // thinking
+    (c.findInput<double>('pose') as SMINumber).value = 2;  // thinking
     (c.findInput<bool>('jump') as SMITrigger).fire();
   },
 )`,
@@ -212,14 +214,14 @@ function buildCode() {
 // ---- boot ---------------------------------------------------------------------
 buildControls();
 try {
-  r = await mountRive(canvas, '../dist/hoot.riv', { stateMachine: 'Hoot' });
+  r = await mountRive(canvas, '../dist/qee.riv', { stateMachine: 'Qee' });
   autoResize(canvas, () => r);
   inp = inputsOf(r);
-  const saved = store.get('hoot.viewer');
+  const saved = store.get('qee.viewer');
   if (saved) for (const [k, v] of Object.entries(saved)) if (inp[k]) inp[k].value = v;
   sync();
   setTimeout(() => fire('hi'), 600);
 } catch (e) {
-  $('#readout').textContent = 'Could not load dist/hoot.riv — run `npm run build`';
+  $('#readout').textContent = 'Could not load dist/qee.riv — run `npm run build`';
   console.error(e);
 }

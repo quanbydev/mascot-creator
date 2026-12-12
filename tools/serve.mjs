@@ -33,4 +33,4 @@ http.createServer((req, res) => {
     console.log(`Or stop the other server first, or run on another port: node tools/serve.mjs ${PORT + 1}`);
     process.exit(0);
   })
-  .listen(PORT, () => console.log(`Hoot viewer:  http://localhost:${PORT}/web/\nHoot editor:  http://localhost:${PORT}/web/editor.html`));
+  .listen(PORT, () => console.log(`Qee viewer:  http://localhost:${PORT}/web/\nQee editor:  http://localhost:${PORT}/web/editor.html`));

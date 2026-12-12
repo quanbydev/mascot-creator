@@ -1,4 +1,4 @@
-// Vectorizes the exploded owl reference sheet into clean bezier paths, one per
+// Vectorizes the exploded Qee reference sheet into clean bezier paths, one per
 // body part / detail layer. Output: src/character/traced.js (reference-pixel coords).
 //
 //   node tools/trace.mjs
@@ -15,15 +15,13 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const img = jpeg.decode(fs.readFileSync(path.join(ROOT, 'reference.jpeg')));
 const { width: W, height: H, data } = img;
 
-// Palette sampled from the reference (owl parts sheet).
+// Palette sampled from the reference (Qee parts sheet).
 const CLASSES = {
   white: [255, 255, 255],
-  body: [0x7b, 0x4f, 0x32],
-  dark: [0x5a, 0x37, 0x22],
-  belly: [0xf0, 0xd6, 0xad],
-  eye: [0xf2, 0xe2, 0xc4],
-  pupil: [0x2b, 0x1d, 0x16],
-  orange: [0xf4, 0xa2, 0x34],
+  body: [0x68, 0x21, 0xa8],
+  shade: [0x5b, 0x1c, 0x98],
+  cream: [0xf6, 0xea, 0xd6],
+  orange: [0xf3, 0x9c, 0x34],
 };
 const classNames = Object.keys(CLASSES);
 const cls = new Uint8Array(W * H);
@@ -110,28 +108,32 @@ function traceMask(mask) {
 const byPoint = (x, y) => big.find((c) => c.id === compAt(x, y));
 // One sample point inside each exploded part on the sheet.
 const P = {
-  head: byPoint(550, 240),
-  tuftL: byPoint(320, 120), tuftR: byPoint(780, 120),
-  eyeL: byPoint(90, 300), eyeR: byPoint(210, 300),
-  beak: byPoint(880, 290),
-  body: byPoint(550, 440),
-  wingL: byPoint(270, 560), wingR: byPoint(830, 560),
-  footL: byPoint(482, 785), footR: byPoint(618, 785),
-  tail: byPoint(850, 860),
+  head: byPoint(700, 110),
+  tuftL: byPoint(110, 130), tuftR: byPoint(1290, 130),
+  beak: byPoint(160, 300),
+  hood: byPoint(1180, 335),
+  body: byPoint(700, 570),
+  wingL: byPoint(225, 620), wingR: byPoint(1205, 620),
+  footL: byPoint(616, 840), footR: byPoint(784, 840),
+  fluff: byPoint(300, 912),
 };
 for (const [k, v] of Object.entries(P)) if (!v) throw new Error('missing part ' + k);
 
 const any = () => true;
 const is = (...names) => (p) => names.some((n) => cls[p] === C[n]);
+const HAND_Y = 716; // cuff line on the sheet: the feather hand is the wing below it
 const jobs = {
-  head: [P.head, any],
+  head: [P.head, any, { fill: 3 }], face: [P.head, is('cream'), { clean: 1 }],
   tuftL: [P.tuftL, any], tuftR: [P.tuftR, any],
-  eyeL: [P.eyeL, any], eyeR: [P.eyeR, any],
   beak: [P.beak, any],
-  torso: [P.body, any], belly: [P.body, is('belly', 'eye'), { clean: 2 }],
-  wingL: [P.wingL, any], wingR: [P.wingR, any],
+  hood: [P.hood, any],
+  torso: [P.body, any, { fill: 3 }],
+  pocket: [P.body, (p, x, y) => y < 748 && cls[p] === C.shade, { clean: 1 }],
+  hem: [P.body, (p, x, y) => y >= 748 && cls[p] === C.shade, { clean: 1 }],
+  wingL: [P.wingL, any], handL: [P.wingL, (p, x, y) => y >= HAND_Y, {}],
+  wingR: [P.wingR, any], handR: [P.wingR, (p, x, y) => y >= HAND_Y, {}],
   footL: [P.footL, any], footR: [P.footR, any],
-  tail: [P.tail, any],
+  fluff: [P.fluff, any],
 };
 
 const out = { source: 'reference.jpeg', width: W, height: H, parts: {} };

@@ -1,11 +1,12 @@
 {
   "name": "mascot-creator",
   "version": "0.1.0",
-  "description": "Mascot Creator: turn a flat parts-sheet reference image into a bone-rigged Rive mascot, generated from code. First mascot: Hoot the owl.",
+  "description": "Mascot Creator: turn a flat parts-sheet reference image into a bone-rigged Rive mascot, generated from code. Mascot: Qee, the Quanby Legal owl.",
   "keywords": [
     "rive",
     "mascot",
     "owl",
+    "qee",
     "animation",
     "state-machine",
     "skinning",

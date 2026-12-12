@@ -27,7 +27,7 @@ export function mountRive(canvas, source, { stateMachine, animation, autoplay = 
   });
 }
 
-export function inputsOf(r, sm = 'Hoot') {
+export function inputsOf(r, sm = 'Qee') {
   return Object.fromEntries((r.stateMachineInputs(sm) || []).map((i) => [i.name, i]));
 }
 
