@@ -64,6 +64,7 @@ export function writeRiv(objects, { fileId = 0 } = {}) {
         case 'string': out.string(String(value)); break;
         case 'color': out.uint32(colorToArgb(value)); break;
         case 'bool': out.byte(value ? 1 : 0); break;
+        case 'bytes': out.varuint(value.length); out.bytes(value); break;
         default: throw new Error(field);
       }
     }

@@ -42,6 +42,12 @@ export function compileModel(model) {
 
   push('Backboard', {});
 
+  // Embedded images (model.assets: [{ name, width, height, bytes }]), referenced by shapes with `image`.
+  (model.assets || []).forEach((as, i) => {
+    push('ImageAsset', { assetName: as.name || `image${i}`, fileAssetId: i + 1 });
+    push('FileAssetContents', { assetBytes: as.bytes instanceof Uint8Array ? as.bytes : Uint8Array.from(atob(as.bytes), (c) => c.charCodeAt(0)) });
+  });
+
   // ---- Artboard components -------------------------------------------------
   const abStart = objects.length; // artboard-local index 0
   const local = (globalIdx) => globalIdx - abStart;
@@ -124,6 +130,11 @@ export function compileModel(model) {
   // Rive draws the first drawable on top; the model lists shapes back-to-front.
   const shapes = [...model.shapes].reverse();
   for (const s of shapes) {
+    if (s.image) { // a picture drawn as is (a logo or seal), centred on its node position
+      const k = s.image.size / (model.assets[s.image.asset].width);
+      ids.set(s.id, local(push('Image', { name: s.id, parentId: parentOf(s.parent), x: s.x ?? 0, y: s.y ?? 0, scaleX: k, scaleY: k, imageAssetId: s.image.asset })));
+      continue;
+    }
     const shapeIdx = local(push('Shape', { name: s.id, parentId: parentOf(s.parent), ...transformProps(s) }));
     ids.set(s.id, shapeIdx);
     if (s.ellipse) {
