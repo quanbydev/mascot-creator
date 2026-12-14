@@ -96,6 +96,7 @@ In the **Viewer**, click **+ Add a mascot** and upload one image in the **mascot
 
 - Template: [`web/format/template.svg`](web/format/template.svg) (draw on it, hide the Guides layer, export PNG) or [`template.png`](web/format/template.png).
 - Examples in `web/format/`: Qee (owl), Resi (invoices.ph receipt), Miko (cat), Bruno (bear), Kalabaw (carabao), Bit (robot). Each one uses different optional cells.
+- Logo or seal: draw a plain round badge on the body, then add the real image with **+ Badge image** when adding the mascot (or `node tools/add-badge.mjs model.json logo.png out.riv`). It is embedded in the `.riv` exactly as supplied and moves with the body.
 - Command line: `node tools/make-mascot.mjs my-sheet.png out/ --name Mochi` writes `mochi.riv`, the model JSON, an SVG and a report.
 
 Every generated mascot gets 15 poses, 10 moods, blinking, gaze, colour variants, jump/hi/poke reactions, an outline for dark backgrounds, head-only view, and a toggle for each piece of gear you drew (outfit, glasses, hat). Code: `src/maker/` (analyze, trace, build, animations).

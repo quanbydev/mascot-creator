@@ -9,6 +9,7 @@ import { setPotrace } from '../src/maker/trace.js';
 import { analyze } from '../src/maker/analyze.js';
 import { buildMascot } from '../src/maker/build.js';
 import { compileModel } from '../src/riv/compile.js';
+import { addBadge } from '../src/maker/badge.js';
 
 setPotrace(Potrace);
 const $ = (s) => document.querySelector(s);
@@ -217,12 +218,44 @@ $('#cancelAdd').onclick = () => { $('#addbox').classList.add('hidden'); $('#add'
 $('#pick').onclick = () => $('#file').click();
 $('#file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) addFrom(f); };
 let pending = null;
+// optional badge image (a logo or seal), placed on the round badge drawn on the body
+let badge = null;   // { bytes, width, height, url }
+$('#pickBadge').onclick = () => $('#badgeFile').click();
+$('#badgeFile').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) { badge = await prepBadge(f); showBadge(f.name); } };
+function showBadge(name) { $('#badgeName').innerHTML = badge ? `<img src="${badge.url}" alt="" /> ${esc(name)} <button class="x" id="clearBadge" title="Remove the badge image">×</button>` : ''; const c = document.getElementById('clearBadge'); if (c) c.onclick = () => { badge = null; showBadge(''); }; }
+/** Cut the image to a clean circle around its content (white or transparent surround removed), as a PNG. */
+async function prepBadge(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, bad) => { img.onload = ok; img.onerror = () => bad(new Error('Could not read the badge image.')); img.src = url; });
+  const c0 = document.createElement('canvas'); c0.width = img.naturalWidth; c0.height = img.naturalHeight;
+  const g0 = c0.getContext('2d'); g0.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+  // the badge is the largest connected non-white area (ignores stray lines or text around it)
+  const k = Math.min(1, 240 / Math.max(c0.width, c0.height)), sw = Math.max(1, Math.round(c0.width * k)), sh = Math.max(1, Math.round(c0.height * k));
+  const cs = document.createElement('canvas'); cs.width = sw; cs.height = sh; const gs = cs.getContext('2d'); gs.drawImage(c0, 0, 0, sw, sh);
+  const d = gs.getImageData(0, 0, sw, sh).data, on = new Uint8Array(sw * sh), lab = new Int32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) on[i] = d[i * 4 + 3] > 40 && (d[i * 4] < 230 || d[i * 4 + 1] < 230 || d[i * 4 + 2] < 230) ? 1 : 0;
+  let best = null;
+  for (let i = 0, n = 0; i < sw * sh; i++) if (on[i] && !lab[i]) {
+    n++; const st = [i]; lab[i] = n; let area = 0, bx0 = sw, by0 = sh, bx1 = 0, by1 = 0;
+    while (st.length) { const j = st.pop(), x = j % sw, y = (j / sw) | 0; area++; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
+      for (const q of [j - 1, j + 1, j - sw, j + sw]) if (q >= 0 && q < sw * sh && on[q] && !lab[q] && Math.abs((q % sw) - x) <= 1) { lab[q] = n; st.push(q); } }
+    if (!best || area > best.area) best = { area, bx0, by0, bx1, by1 };
+  }
+  let x0 = 0, y0 = 0, x1 = c0.width - 1, y1 = c0.height - 1;
+  if (best) { x0 = best.bx0 / k; y0 = best.by0 / k; x1 = (best.bx1 + 1) / k; y1 = (best.by1 + 1) / k; }
+  const side = Math.max(x1 - x0, y1 - y0) + 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, S = Math.min(640, Math.max(256, side));
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 1, 0, Math.PI * 2); g.clip();
+  g.drawImage(c0, cx - side / 2, cy - side / 2, side, side, 0, 0, S, S);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), width: S, height: S, url: c.toDataURL('image/png') };
+}
 $('#consent').onchange = (e) => { if (e.target.checked && pending) { const f = pending; pending = null; addFrom(f); } };
 stage.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('over'); });
 stage.addEventListener('dragleave', () => stage.classList.remove('over'));
 stage.addEventListener('drop', (e) => { e.preventDefault(); stage.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) { $('#add').click(); addFrom(f); } });
-const EXAMPLES = [['resi', 'Resi'], ['miko', 'Miko'], ['bruno', 'Bruno'], ['kalabaw', 'Kalabaw'], ['bit', 'Bit'], ['tarsi', 'Tarsi']];
-$('#examples').replaceChildren(...EXAMPLES.map(([id, name]) => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = `Try ${name}`; b.onclick = async () => { addMsg(`Loading the ${name} example…`); const blob = await (await fetch(`./format/example-${id}.png`)).blob(); $('#newName').value = name; addFrom(new File([blob], `${id}.png`, { type: blob.type }), true); }; return b; }));
+const EXAMPLES = [['cicc', 'CICC Bot', 'cicc-seal.png', { blush: false }], ['resi', 'Resi'], ['miko', 'Miko'], ['bruno', 'Bruno'], ['kalabaw', 'Kalabaw'], ['bit', 'Bit'], ['tarsi', 'Tarsi']];
+$('#examples').replaceChildren(...EXAMPLES.map(([id, name, seal, opts]) => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = `Try ${name}`; b.onclick = async () => { addMsg(`Loading the ${name} example…`); const blob = await (await fetch(`./format/example-${id}.png`)).blob(); if (seal) { const sb = await (await fetch(`./format/${seal}`)).blob(); badge = await prepBadge(new File([sb], seal, { type: sb.type })); showBadge(seal); } $('#newName').value = name.replace(/[^A-Za-z0-9 ]/g, ''); addFrom(new File([blob], `${id}.png`, { type: blob.type }), true, opts); }; return b; }));
 
 async function readImage(file) {
   const url = URL.createObjectURL(file), img = new Image();
@@ -231,7 +264,7 @@ async function readImage(file) {
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
   return g.getImageData(0, 0, c.width, c.height);
 }
-async function addFrom(file, ours = false) {
+async function addFrom(file, ours = false, opts = {}) {
   if (!ours && !$('#consent').checked) { pending = file; addMsg(`Got "${file.name}". Tick the box above to build it.`, 'need'); $('#consent').focus(); return; }
   const name = ($('#newName').value.trim() || file.name.replace(/\.[^.]+$/, '')).replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 24) || 'Mascot';
   addMsg('Reading the image…'); await new Promise((ok) => setTimeout(ok, 30));
@@ -239,10 +272,13 @@ async function addFrom(file, ours = false) {
     const t0 = performance.now(), an = analyze(await readImage(file), { onProgress: (m) => addMsg(m + '…') });
     if (an.report.errors.length) { addMsg(an.report.errors[0], 'bad'); return; }
     addMsg('Rigging and animating…'); await new Promise((ok) => setTimeout(ok, 30));
-    const model = buildMascot(an, { name }), riv = compileModel(model);
+    let model = buildMascot(an, { name, autoBlush: opts.blush !== false }), note = '';
+    if (badge) { try { model = addBadge(model, badge).model; note = ' with its badge image'; } catch (e) { note = `. ${e.message}`; } }
+    const riv = compileModel(model);
     const m = { id: `m${Date.now().toString(36)}`, name, sm: name, file: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), riv, meta: model.meta, added: Date.now() };
     mascots.push(m); await saveMascot(m);
-    addMsg(`${name} added in ${((performance.now() - t0) / 1000).toFixed(1)} s${an.report.warnings.length ? '. Note: ' + an.report.warnings[0] : '.'}`);
+    addMsg(`${name} added${note} in ${((performance.now() - t0) / 1000).toFixed(1)} s${an.report.warnings.length ? '. Note: ' + an.report.warnings[0] : '.'}`);
+    badge = null; showBadge('');
     $('#newName').value = ''; toast(`${name} added`);
     $('#addbox').classList.add('hidden'); $('#add').classList.remove('hidden'); addMsg('One image in the mascot format (5 × 3 cells). You can also drop it on the stage.');
     await select(m);

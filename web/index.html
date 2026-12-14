@@ -50,6 +50,8 @@
     .addbox label { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 8px; color: var(--ink-2); }
     .addbox .msg { margin-top: 6px; color: var(--ink-3); } .addbox .msg.bad { color: #d70015; } .addbox .msg.need { color: #b25000; font-weight: 600; }
     .addbox .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badgepick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; }
+    .badgepick img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
     .hidden { display: none !important; }
     .rules { font-size: 12.5px; color: var(--ink-2); padding-left: 16px; margin: 6px 0 0; } .rules li { margin: 3px 0; }
     .stage.over { outline: 3px dashed var(--accent); outline-offset: -10px; }
@@ -79,6 +81,11 @@
             <button class="btn sm ghost" id="cancelAdd">Cancel</button>
           </div>
           <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="badgepick">
+            <button class="btn sm" id="pickBadge" type="button">+ Badge image (optional)</button>
+            <span id="badgeName" class="muted"></span>
+            <input type="file" id="badgeFile" accept="image/png,image/jpeg,image/webp" hidden />
+          </div>
           <div class="msg" id="addMsg">One image in the mascot format (5 × 3 cells). You can also drop it on the stage.</div>
           <details style="margin-top:8px">
             <summary style="cursor:pointer;font-weight:600">Format and examples</summary>
@@ -86,6 +93,7 @@
               <li>PNG or JPG, <b>5 : 3</b>, white background, flat colours, no outlines.</li>
               <li>One part per cell, each drawn where it sits on the finished character.</li>
               <li>Required: head, body, two arms, two feet. Optional: ears, hat, glasses, outfit, held item, tail.</li>
+              <li>A logo or seal: draw a plain round badge on the body, and add the real image with <b>+ Badge image</b>. It is placed on the badge exactly as supplied.</li>
             </ul>
             <div class="row" style="margin-top:8px">
               <a class="btn sm" href="./format/template.png" download>Template</a>
