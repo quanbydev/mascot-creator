@@ -152,6 +152,16 @@
         <h3>Gear &amp; view</h3>
         <div id="toggles"></div>
       </div>
+      <div class="section hidden" id="badgeSec">
+        <h3>Badge <small>logo or seal on the body</small></h3>
+        <div class="badgepick">
+          <img id="badgeNow" alt="Current badge" class="hidden" />
+          <button class="btn sm" id="setBadge" type="button">Add badge image</button>
+          <button class="btn sm ghost hidden" id="rmBadge" type="button">Remove</button>
+          <input type="file" id="badgeFile2" accept="image/png,image/jpeg,image/webp" hidden />
+        </div>
+        <p class="progress" id="badgeMsg"></p>
+      </div>
       <div class="section">
         <h3>Gaze</h3>
         <div class="range"><label for="lookX">lookX</label><input type="range" id="lookX" min="-100" max="100" value="0" /><output id="lookXv">0</output></div>

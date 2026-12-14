@@ -75,7 +75,7 @@ const DB = new Promise((ok) => {
   } catch { ok(null); }
 });
 const tx = async (mode, fn) => { const db = await DB; if (!db) return null; return new Promise((ok) => { const t = db.transaction('mascots', mode), q = fn(t.objectStore('mascots')); t.oncomplete = () => ok(q?.result ?? null); t.onerror = () => ok(null); }); };
-const saveMascot = (m) => tx('readwrite', (s) => s.put({ id: m.id, name: m.name, sm: m.sm, file: m.file, riv: m.riv, meta: m.meta, thumb: m.thumb, added: m.added }));
+const saveMascot = (m) => tx('readwrite', (s) => s.put({ id: m.id, name: m.name, sm: m.sm, file: m.file, riv: m.riv, meta: m.meta, thumb: m.thumb, added: m.added, base: m.base, badgeUrl: m.badgeUrl }));
 const dropMascot = (id) => tx('readwrite', (s) => s.delete(id));
 const loadMascots = () => tx('readonly', (s) => s.getAll());
 
@@ -123,6 +123,7 @@ function buildControls() {
   $('#inputs').innerHTML = m.inputs.map((i) => `<tr><td>${esc(i.name)}</td><td>${i.type}</td><td>${esc(i.description || '')}</td></tr>`).join('');
   $('#smName').textContent = cur.sm;
   buildCode();
+  showBadgeSection();
 }
 
 // ---- stage: background, gaze, poke ---------------------------------------------------
@@ -211,6 +212,33 @@ function thumb(m) {
   } catch { /* a thumbnail is optional */ }
 }
 
+// ---- the badge of the selected mascot: add, change or remove at any time ----------------------
+const badgeMsg = (t, kind = '') => { const el = $('#badgeMsg'); el.textContent = t; el.className = 'progress ' + kind; };
+function showBadgeSection() {
+  const sec = $('#badgeSec'); sec.classList.toggle('hidden', !!cur.builtin);
+  if (cur.builtin) return;
+  const has = !!cur.badgeUrl; $('#badgeNow').classList.toggle('hidden', !has); if (has) $('#badgeNow').src = cur.badgeUrl;
+  $('#setBadge').textContent = has ? 'Change badge image' : 'Add badge image'; $('#rmBadge').classList.toggle('hidden', !has);
+  badgeMsg(cur.base ? '' : 'This mascot was added before badges were supported. Remove it and add it again to give it a badge.');
+  $('#setBadge').disabled = !cur.base;
+}
+async function rebuildWithBadge(m, b) {
+  const state = { ...(store.get(`mascot.state.${m.id}`) || {}) };
+  let model = m.base;
+  if (b) model = addBadge(structuredClone(m.base), b).model;
+  m.riv = compileModel(model); m.badgeUrl = b ? b.url : null; m.thumb = null;
+  await saveMascot(m); store.set(`mascot.state.${m.id}`, state);
+  await select(m);
+}
+$('#setBadge').onclick = () => $('#badgeFile2').click();
+$('#badgeFile2').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !cur?.base) return;
+  badgeMsg('Adding the badge…');
+  try { await rebuildWithBadge(cur, await prepBadge(f)); badgeMsg('Badge added. It is in the .riv download too.'); toast('Badge added'); }
+  catch (err) { console.error(err); badgeMsg(err.message || String(err), 'bad'); }
+};
+$('#rmBadge').onclick = async () => { if (!cur?.base) return; await rebuildWithBadge(cur, null); badgeMsg('Badge removed.'); };
+
 // ---- adding a mascot from a reference image ----------------------------------------------------
 const addMsg = (t, kind = '') => { const el = $('#addMsg'); el.textContent = t; el.className = 'msg ' + kind; };
 $('#add').onclick = () => { $('#addbox').classList.remove('hidden'); $('#add').classList.add('hidden'); $('#newName').focus(); };
@@ -272,10 +300,10 @@ async function addFrom(file, ours = false, opts = {}) {
     const t0 = performance.now(), an = analyze(await readImage(file), { onProgress: (m) => addMsg(m + '…') });
     if (an.report.errors.length) { addMsg(an.report.errors[0], 'bad'); return; }
     addMsg('Rigging and animating…'); await new Promise((ok) => setTimeout(ok, 30));
-    let model = buildMascot(an, { name, autoBlush: opts.blush !== false }), note = '';
-    if (badge) { try { model = addBadge(model, badge).model; note = ' with its badge image'; } catch (e) { note = `. ${e.message}`; } }
+    const base = buildMascot(an, { name, autoBlush: opts.blush !== false }); let model = base, note = '', badgeUrl = null;
+    if (badge) { try { model = addBadge(structuredClone(base), badge).model; note = ' with its badge image'; badgeUrl = badge.url; } catch (e) { note = `. ${e.message}`; } }
     const riv = compileModel(model);
-    const m = { id: `m${Date.now().toString(36)}`, name, sm: name, file: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), riv, meta: model.meta, added: Date.now() };
+    const m = { id: `m${Date.now().toString(36)}`, name, sm: name, file: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), riv, meta: model.meta, added: Date.now(), base, badgeUrl };
     mascots.push(m); await saveMascot(m);
     addMsg(`${name} added${note} in ${((performance.now() - t0) / 1000).toFixed(1)} s${an.report.warnings.length ? '. Note: ' + an.report.warnings[0] : '.'}`);
     badge = null; showBadge('');
